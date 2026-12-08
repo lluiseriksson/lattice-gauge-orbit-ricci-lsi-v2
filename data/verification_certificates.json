@@ -499,11 +499,12 @@
         "N_c": 2,
         "beta": "1/2",
         "omega": "2",
-        "alpha_v2_lo": "0.200661",
-        "alpha_v2_hi": "0.200662",
+        "alpha_tens_exact": "3/4",
+        "alpha_v2_lo": "0.275909",
+        "alpha_v2_hi": "0.275910",
         "alpha_v1_lo": "0.183939",
         "alpha_v1_hi": "0.183940",
-        "boost_factor_lo": "1.0909"
+        "boost_factor_lo": "1.4999"
       },
       {
         "geometry": "Single plaquette",
@@ -512,11 +513,12 @@
         "N_c": 2,
         "beta": "1",
         "omega": "2",
-        "alpha_v2_lo": "0.073819",
-        "alpha_v2_hi": "0.073820",
+        "alpha_tens_exact": "3/4",
+        "alpha_v2_lo": "0.101501",
+        "alpha_v2_hi": "0.101502",
         "alpha_v1_lo": "0.067667",
         "alpha_v1_hi": "0.067668",
-        "boost_factor_lo": "1.0909"
+        "boost_factor_lo": "1.4999"
       },
       {
         "geometry": "Single plaquette",
@@ -525,11 +527,12 @@
         "N_c": 2,
         "beta": "2",
         "omega": "2",
-        "alpha_v2_lo": "0.009990",
-        "alpha_v2_hi": "0.009991",
+        "alpha_tens_exact": "3/4",
+        "alpha_v2_lo": "0.013736",
+        "alpha_v2_hi": "0.013737",
         "alpha_v1_lo": "0.009157",
         "alpha_v1_hi": "0.009158",
-        "boost_factor_lo": "1.0909"
+        "boost_factor_lo": "1.4999"
       },
       {
         "geometry": "Single plaquette",
@@ -538,11 +541,12 @@
         "N_c": 3,
         "beta": "1/2",
         "omega": "3/2",
-        "alpha_v2_lo": "0.365703",
-        "alpha_v2_hi": "0.365704",
+        "alpha_tens_exact": "6/7",
+        "alpha_v2_lo": "0.404885",
+        "alpha_v2_hi": "0.404886",
         "alpha_v1_lo": "0.275909",
         "alpha_v1_hi": "0.275910",
-        "boost_factor_lo": "1.3254"
+        "boost_factor_lo": "1.4674"
       },
       {
         "geometry": "Single plaquette",
@@ -551,11 +555,12 @@
         "N_c": 3,
         "beta": "1",
         "omega": "3/2",
-        "alpha_v2_lo": "0.172745",
-        "alpha_v2_hi": "0.172746",
+        "alpha_tens_exact": "6/7",
+        "alpha_v2_lo": "0.191254",
+        "alpha_v2_hi": "0.191255",
         "alpha_v1_lo": "0.101501",
         "alpha_v1_hi": "0.101502",
-        "boost_factor_lo": "1.7019"
+        "boost_factor_lo": "1.8842"
       },
       {
         "geometry": "Single plaquette",
@@ -564,11 +569,12 @@
         "N_c": 3,
         "beta": "2",
         "omega": "3/2",
-        "alpha_v2_lo": "0.038544",
-        "alpha_v2_hi": "0.038545",
+        "alpha_tens_exact": "6/7",
+        "alpha_v2_lo": "0.042674",
+        "alpha_v2_hi": "0.042675",
         "alpha_v1_lo": "0.013736",
         "alpha_v1_hi": "0.013737",
-        "boost_factor_lo": "2.8059"
+        "boost_factor_lo": "3.1066"
       },
       {
         "geometry": "2-plaquette block",
@@ -577,11 +583,12 @@
         "N_c": 2,
         "beta": "1/2",
         "omega": "2",
-        "alpha_v2_lo": "0.071648",
-        "alpha_v2_hi": "0.071649",
+        "alpha_tens_exact": "3/4",
+        "alpha_v2_lo": "0.101501",
+        "alpha_v2_hi": "0.101502",
         "alpha_v1_lo": "0.067667",
         "alpha_v1_hi": "0.067668",
-        "boost_factor_lo": "1.0588"
+        "boost_factor_lo": "1.4999"
       },
       {
         "geometry": "2-plaquette block",
@@ -590,11 +597,12 @@
         "N_c": 2,
         "beta": "1",
         "omega": "2",
-        "alpha_v2_lo": "0.009696",
-        "alpha_v2_hi": "0.009697",
+        "alpha_tens_exact": "3/4",
+        "alpha_v2_lo": "0.013736",
+        "alpha_v2_hi": "0.013737",
         "alpha_v1_lo": "0.009157",
         "alpha_v1_hi": "0.009158",
-        "boost_factor_lo": "1.0588"
+        "boost_factor_lo": "1.4999"
       },
       {
         "geometry": "2-plaquette block",
@@ -603,11 +611,12 @@
         "N_c": 2,
         "beta": "2",
         "omega": "2",
-        "alpha_v2_lo": "0.000177",
-        "alpha_v2_hi": "0.000178",
+        "alpha_tens_exact": "3/4",
+        "alpha_v2_lo": "0.000251",
+        "alpha_v2_hi": "0.000252",
         "alpha_v1_lo": "0.000167",
         "alpha_v1_hi": "0.000168",
-        "boost_factor_lo": "1.0588"
+        "boost_factor_lo": "1.4999"
       },
       {
         "geometry": "2-plaquette block",
@@ -616,11 +625,12 @@
         "N_c": 3,
         "beta": "1/2",
         "omega": "3/2",
-        "alpha_v2_lo": "0.170908",
-        "alpha_v2_hi": "0.170909",
+        "alpha_tens_exact": "6/7",
+        "alpha_v2_lo": "0.191254",
+        "alpha_v2_hi": "0.191255",
         "alpha_v1_lo": "0.101501",
         "alpha_v1_hi": "0.101502",
-        "boost_factor_lo": "1.6838"
+        "boost_factor_lo": "1.8842"
       },
       {
         "geometry": "2-plaquette block",
@@ -629,11 +639,12 @@
         "N_c": 3,
         "beta": "1",
         "omega": "3/2",
-        "alpha_v2_lo": "0.038134",
-        "alpha_v2_hi": "0.038135",
+        "alpha_tens_exact": "6/7",
+        "alpha_v2_lo": "0.042674",
+        "alpha_v2_hi": "0.042675",
         "alpha_v1_lo": "0.013736",
         "alpha_v1_hi": "0.013737",
-        "boost_factor_lo": "2.7761"
+        "boost_factor_lo": "3.1066"
       },
       {
         "geometry": "2-plaquette block",
@@ -642,11 +653,12 @@
         "N_c": 3,
         "beta": "2",
         "omega": "3/2",
-        "alpha_v2_lo": "0.001898",
-        "alpha_v2_hi": "0.001899",
+        "alpha_tens_exact": "6/7",
+        "alpha_v2_lo": "0.002124",
+        "alpha_v2_hi": "0.002125",
         "alpha_v1_lo": "0.000251",
         "alpha_v1_hi": "0.000252",
-        "boost_factor_lo": "7.5462"
+        "boost_factor_lo": "8.4446"
       },
       {
         "geometry": "2x2 torus (4 plaq.)",
@@ -655,11 +667,12 @@
         "N_c": 2,
         "beta": "1/2",
         "omega": "2",
-        "alpha_v2_lo": "0.009555",
-        "alpha_v2_hi": "0.009556",
+        "alpha_tens_exact": "3/4",
+        "alpha_v2_lo": "0.013736",
+        "alpha_v2_hi": "0.013737",
         "alpha_v1_lo": "0.009157",
         "alpha_v1_hi": "0.009158",
-        "boost_factor_lo": "1.0434"
+        "boost_factor_lo": "1.4999"
       },
       {
         "geometry": "2x2 torus (4 plaq.)",
@@ -668,11 +681,12 @@
         "N_c": 2,
         "beta": "1",
         "omega": "2",
-        "alpha_v2_lo": "0.000175",
-        "alpha_v2_hi": "0.000176",
+        "alpha_tens_exact": "3/4",
+        "alpha_v2_lo": "0.000251",
+        "alpha_v2_hi": "0.000252",
         "alpha_v1_lo": "0.000167",
         "alpha_v1_hi": "0.000168",
-        "boost_factor_lo": "1.0434"
+        "boost_factor_lo": "1.4999"
       },
       {
         "geometry": "2x2 torus (4 plaq.)",
@@ -681,11 +695,12 @@
         "N_c": 2,
         "beta": "2",
         "omega": "2",
+        "alpha_tens_exact": "3/4",
         "alpha_v2_lo": "0.000000",
         "alpha_v2_hi": "0.000001",
         "alpha_v1_lo": "0.000000",
         "alpha_v1_hi": "0.000001",
-        "boost_factor_lo": "1.0434"
+        "boost_factor_lo": "1.4999"
       },
       {
         "geometry": "2x2 torus (4 plaq.)",
@@ -694,11 +709,12 @@
         "N_c": 3,
         "beta": "1/2",
         "omega": "3/2",
-        "alpha_v2_lo": "0.037933",
-        "alpha_v2_hi": "0.037934",
+        "alpha_tens_exact": "6/7",
+        "alpha_v2_lo": "0.042674",
+        "alpha_v2_hi": "0.042675",
         "alpha_v1_lo": "0.013736",
         "alpha_v1_hi": "0.013737",
-        "boost_factor_lo": "2.7614"
+        "boost_factor_lo": "3.1066"
       },
       {
         "geometry": "2x2 torus (4 plaq.)",
@@ -707,11 +723,12 @@
         "N_c": 3,
         "beta": "1",
         "omega": "3/2",
-        "alpha_v2_lo": "0.001888",
-        "alpha_v2_hi": "0.001889",
+        "alpha_tens_exact": "6/7",
+        "alpha_v2_lo": "0.002124",
+        "alpha_v2_hi": "0.002125",
         "alpha_v1_lo": "0.000251",
         "alpha_v1_hi": "0.000252",
-        "boost_factor_lo": "7.5063"
+        "boost_factor_lo": "8.4446"
       },
       {
         "geometry": "2x2 torus (4 plaq.)",
@@ -720,11 +737,12 @@
         "N_c": 3,
         "beta": "2",
         "omega": "3/2",
-        "alpha_v2_lo": "0.000004",
-        "alpha_v2_hi": "0.000005",
+        "alpha_tens_exact": "6/7",
+        "alpha_v2_lo": "0.000005",
+        "alpha_v2_hi": "0.000006",
         "alpha_v1_lo": "0.000000",
         "alpha_v1_hi": "0.000001",
-        "boost_factor_lo": "55.4647"
+        "boost_factor_lo": "62.3978"
       }
     ]
   },

@@ -31,23 +31,28 @@ plt.rcParams.update({
 def make_fig1() -> None:
     fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(10.2, 3.9), constrained_layout=True)
 
-    # Panel (a): Finite-dimensional Bakry-Emery LSI constant alpha_0(N_c, c=2, |E|) vs |E|
+    # Panel (a): Volume-independent tensorized LSI alpha_tens vs RCD(K,N) alpha_RCD(|E|) vs v1 baseline
     edges = np.arange(1, 17)
     colors = {2: "#1f5aa6", 3: "#c0392b", 4: "#1e8449"}
     for nc in (2, 3, 4):
-        N = edges * (nc * nc - 1)
-        alpha0 = (N / (N - 1.0)) * (nc / 4.0)
+        dG = nc * nc - 1
+        N = edges * dG
+        alpha_tens = (dG / (dG - 1.0)) * (nc / 4.0)
+        alpha_rcd = (N / (N - 1.0)) * (nc / 4.0)
         k_inf = nc / 4.0
-        ax1.plot(edges, alpha0, "o-", color=colors[nc], lw=1.8, ms=4.5,
-                 label=rf"$\mathrm{{SU}}({nc})$: $\alpha_0 = \frac{{N}}{{N-1}}\frac{{{nc}}}{{4}}$")
-        ax1.axhline(k_inf, color=colors[nc], ls=":", lw=1.2, alpha=0.75)
+        ax1.axhline(alpha_tens, color=colors[nc], ls="-", lw=2.0,
+                    label=rf"$\mathrm{{SU}}({nc})$: $\alpha_{{\mathrm{{tens}}}}={dG}/{dG-1}\cdot {nc}/4$")
+        ax1.plot(edges, alpha_rcd, "o--", color=colors[nc], lw=1.3, ms=3.8, alpha=0.8)
+        ax1.axhline(k_inf, color=colors[nc], ls=":", lw=1.1, alpha=0.65)
 
+    ax1.plot([], [], "o--", color="#444444", lw=1.3, ms=3.8, label=r"$\alpha_{\mathrm{RCD}}(|E|)$ (direct $\mathrm{RCD}(K,N)$)")
+    ax1.plot([], [], ":", color="#444444", lw=1.1, label=r"v1 baseline $N_c/4$")
     ax1.set_xlabel(r"Number of lattice bonds $|E|$")
-    ax1.set_ylabel(r"Certified Haar LSI constant $\alpha_0$ ($c=2$)")
-    ax1.set_title(r"(a) Finite-Dimensional Bakry--\'Emery Gain over v1")
+    ax1.set_ylabel(r"Certified Haar LSI constant ($c=2$)")
+    ax1.set_title(r"(a) Tensorized $\alpha_{\mathrm{tens}}$ vs.\ Direct $\alpha_{\mathrm{RCD}}(|E|)$")
     ax1.set_xlim(0.7, 16.3)
-    ax1.set_ylim(0.45, 1.12)
-    ax1.legend(loc="upper right", frameon=True, framealpha=0.92)
+    ax1.set_ylim(0.45, 1.15)
+    ax1.legend(loc="upper right", frameon=True, framealpha=0.92, fontsize=7.4)
 
     # Panel (b): Exact Weyl-alcove diameter vs Bonnet-Myers bound on (SU(N_c), g_2)
     ncs = np.arange(2, 13)
@@ -111,8 +116,7 @@ def make_fig2() -> None:
         (r"$|\mathcal{P}|=4$ ($2\times 2$ torus, $|E|=8$)", 8, 4, "#c0392b"),
     ]
     for lbl, nE, nP, col in configs:
-        N = nE * 8
-        a_v2 = (N / (N - 1.0)) * 0.75 * np.exp(-betas * 1.5 * nP)
+        a_v2 = (8.0 / 7.0) * 0.75 * np.exp(-betas * 1.5 * nP)
         a_v1 = 0.75 * np.exp(-betas * 2.0 * nP)
         ax2.semilogy(betas, a_v2, "-", color=col, lw=2.0, label=f"v2 exact: {lbl}")
         ax2.semilogy(betas, a_v1, ":", color=col, lw=1.4, alpha=0.8)

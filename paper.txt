@@ -957,26 +957,33 @@ diameter_ratio_gt_half_even).
 
 10
 
-(a) Finite-Dimensional Bakry--\'Emery Gain over v1
-
-1.0
-
-(b) Exact SU(Nc) Diameter vs. Bonnet--Myers
+(a) Tensorized αtens vs.\ Direct αRCD(|E|)
+⋅
 
 Bonnet--Myers diamBM/π = √ 4(Nc2 − 2)/Nc
 Exact Weyl alcove diam(SU(Nc), g2)/π
 
-7
+⋅
 
-SU(2): α0 = N −N 1 24
-SU(3): α0 = N −N 1 34
-SU(4): α0 = N −N 1 44
+⋅
+
+1.0
 
 Diameter / π (metric g2 = −2 tr)
 
-Certified Haar LSI constant α0 (c = 2)
+Certified Haar LSI constant (c = 2)
 
 1.1
+
+(b) Exact SU(Nc) Diameter vs. Bonnet--Myers
+
+7
+
+SU(2): αtens = 3/2 2/4
+SU(3): αtens = 8/7 3/4
+SU(4): αtens = 15/14 4/4
+αRCD(|E|) (direct RCD(K, N))
+v1 baseline Nc/4
 
 0.9
 0.8

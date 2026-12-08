@@ -31,6 +31,8 @@ open LatticeGaugeOrbitRicci
 #print axioms torus_betti_ge_five
 #print axioms alphaZero_gt_einstein
 #print axioms alphaZero_antitone_edges
+#print axioms alphaTens_ge_alphaZero
+#print axioms alphaTens_gt_alphaZero_of_edges_ge_two
 #print axioms holley_stroock_algebraic
 #print axioms su3_wilson_sos_identity
 #print axioms su3_wilson_lower_bound

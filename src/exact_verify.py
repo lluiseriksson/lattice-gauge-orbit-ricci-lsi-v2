@@ -486,7 +486,8 @@ def verify_suite4_wilson_and_lsi() -> dict:
             })
 
     # 3) Certified single-plaquette & small-lattice Wilson LSI constants (c = 2)
-    # Single plaquette: |E|=4, |P|=1; Two-plaquette pillow: |E|=6, |P|=2; 2x2 torus: |E|=8, |P|=4
+    # Using sharp volume-independent tensorized constant alpha_tens = ((N_c^2-1)/(N_c^2-2))*(N_c/4)
+    # (strictly sharper than alpha_RCD(|E|) for all |E| >= 2!).
     wilson_lsi_rows = []
     configs = [
         ("Single plaquette", 4, 1),
@@ -495,14 +496,17 @@ def verify_suite4_wilson_and_lsi() -> dict:
     ]
     for label, nE, nP in configs:
         for nc, omega in ((2, Fraction(2, 1)), (3, Fraction(3, 2))):
-            N = nE * (nc * nc - 1)
-            alpha0 = Fraction(N, N - 1) * Fraction(nc, 4)
+            dG = nc * nc - 1
+            alpha_tens = Fraction(dG, dG - 1) * Fraction(nc, 4)
+            N = nE * dG
+            alpha_rcd = Fraction(N, N - 1) * Fraction(nc, 4)
+            assert alpha_tens > alpha_rcd
             alpha_v1_base = Fraction(nc, 4)
             for beta in (Fraction(1, 2), Fraction(1, 1), Fraction(2, 1)):
-                # Exact v2 bound: alpha0 * exp(-beta * omega * nP)
+                # Exact v2 tensorized bound: alpha_tens * exp(-beta * omega * nP)
                 e_lo, e_hi = exp_neg_rational_brackets(beta * omega * nP)
-                a_v2_lo = alpha0 * e_lo
-                a_v2_hi = alpha0 * e_hi
+                a_v2_lo = alpha_tens * e_lo
+                a_v2_hi = alpha_tens * e_hi
                 # Naive v1 bound: (N_c/4) * exp(-beta * 2 * nP)
                 e_v1_lo, e_v1_hi = exp_neg_rational_brackets(beta * Fraction(2, 1) * nP)
                 a_v1_lo = alpha_v1_base * e_v1_lo
@@ -517,6 +521,7 @@ def verify_suite4_wilson_and_lsi() -> dict:
                     "N_c": nc,
                     "beta": str(beta),
                     "omega": str(omega),
+                    "alpha_tens_exact": str(alpha_tens),
                     "alpha_v2_lo": frac_floor_dec(a_v2_lo, 6),
                     "alpha_v2_hi": frac_ceil_dec(a_v2_hi, 6),
                     "alpha_v1_lo": frac_floor_dec(a_v1_lo, 6),

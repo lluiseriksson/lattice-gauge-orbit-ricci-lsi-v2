@@ -822,6 +822,63 @@ theorem alphaZero_antitone_edges (Nc c nE1 nE2 : Nat)
   rw [hL, hR]
   exact Int.ofNat_le.mpr hmul
 
+/-- Volume-independent tensorized + 1-Lipschitz quotient Bakry-Emery LSI constant:
+      alpha_tens(N_c, c) = ((N_c^2 - 1) / (N_c^2 - 2)) * (N_c / (2 c)). -/
+def alphaTens (Nc c : Nat) (hc : 0 < c) (hNc : 2 ≤ Nc) : Q :=
+  alphaZero Nc c 1 hc hNc (by omega)
+
+/-- Theorem 22a (Volume-Independent Tensorized LSI Dominates RCD Finite-N Bound):
+    For all N_c >= 2, c >= 1, nE >= 1, alpha_0(N_c, c, nE) <= alpha_tens(N_c, c). -/
+theorem alphaTens_ge_alphaZero (Nc c nE : Nat) (hc : 0 < c) (hNc : 2 ≤ Nc) (hnE : 1 ≤ nE) :
+    alphaZero Nc c nE hc hNc hnE ≤q alphaTens Nc c hc hNc :=
+  alphaZero_antitone_edges Nc c 1 nE hc hNc (by omega) hnE
+
+/-- Theorem 22b (Strict Dominance of Tensorized LSI for All |E| >= 2):
+    For all N_c >= 2, c >= 1, nE >= 2, alpha_0(N_c, c, nE) < alpha_tens(N_c, c). -/
+theorem alphaTens_gt_alphaZero_of_edges_ge_two (Nc c nE : Nat)
+    (hc : 0 < c) (hNc : 2 ≤ Nc) (hnE : 2 ≤ nE) :
+    alphaZero Nc c nE hc hNc (by omega) <q alphaTens Nc c hc hNc := by
+  unfold Q.lt alphaTens alphaZero Q.mkPos
+  have hG : 3 ≤ dimG Nc := by
+    unfold dimG
+    have : 4 ≤ Nc * Nc := Nat.mul_le_mul hNc hNc
+    omega
+  have hN1 : dimA 1 Nc = dimG Nc := by unfold dimA; omega
+  have hN2 : dimG Nc < dimA nE Nc := by
+    unfold dimA
+    have h1 : 1 * dimG Nc < nE * dimG Nc := Nat.mul_lt_mul_of_pos_right (by omega) (by omega)
+    omega
+  have hcore : dimA nE Nc * (dimA 1 Nc - 1) < dimA 1 Nc * (dimA nE Nc - 1) := by
+    have h1 : dimA nE Nc * (dimA 1 Nc - 1) + dimA nE Nc = dimA nE Nc * dimA 1 Nc := by
+      have hsp : dimA 1 Nc = (dimA 1 Nc - 1) + 1 := by omega
+      have hmul : dimA nE Nc * dimA 1 Nc = dimA nE Nc * ((dimA 1 Nc - 1) + 1) :=
+        congrArg (dimA nE Nc * ·) hsp
+      rw [hmul, Nat.mul_add, Nat.mul_one]
+    have h2 : dimA 1 Nc * (dimA nE Nc - 1) + dimA 1 Nc = dimA 1 Nc * dimA nE Nc := by
+      have hsp : dimA nE Nc = (dimA nE Nc - 1) + 1 := by omega
+      have hmul : dimA 1 Nc * dimA nE Nc = dimA 1 Nc * ((dimA nE Nc - 1) + 1) :=
+        congrArg (dimA 1 Nc * ·) hsp
+      rw [hmul, Nat.mul_add, Nat.mul_one]
+    have hcomm : dimA nE Nc * dimA 1 Nc = dimA 1 Nc * dimA nE Nc := Nat.mul_comm _ _
+    omega
+  have hmul : dimA nE Nc * Nc * ((dimA 1 Nc - 1) * (2 * c)) <
+              dimA 1 Nc * Nc * ((dimA nE Nc - 1) * (2 * c)) := by
+    have hstep := Nat.mul_lt_mul_of_pos_right hcore (show 0 < Nc * (2 * c) by
+      exact Nat.mul_pos (by omega) (by omega))
+    have hL : dimA nE Nc * (dimA 1 Nc - 1) * (Nc * (2 * c)) =
+              dimA nE Nc * Nc * ((dimA 1 Nc - 1) * (2 * c)) := by grind
+    have hR : dimA 1 Nc * (dimA nE Nc - 1) * (Nc * (2 * c)) =
+              dimA 1 Nc * Nc * ((dimA nE Nc - 1) * (2 * c)) := by grind
+    omega
+  have hL : Int.ofNat (dimA nE Nc * Nc) * Int.ofNat ((dimA 1 Nc - 1) * (2 * c)) =
+            Int.ofNat (dimA nE Nc * Nc * ((dimA 1 Nc - 1) * (2 * c))) :=
+    (ofNat_mul_eq _ _).symm
+  have hR : Int.ofNat (dimA 1 Nc * Nc) * Int.ofNat ((dimA nE Nc - 1) * (2 * c)) =
+            Int.ofNat (dimA 1 Nc * Nc * ((dimA nE Nc - 1) * (2 * c))) :=
+    (ofNat_mul_eq _ _).symm
+  rw [hL, hR]
+  exact Int.ofNat_lt.mpr hmul
+
 /-- Theorem 23 (Exact Holley-Stroock Algebraic Perturbation Rule):
     Abstract positive-density comparison: if Z * Ent_mu <= a * Ent_nu,
     Ent_nu <= C_0 * E_nu, and E_nu <= (Z * b) * E_mu with a, C_0 >= 0, Z > 0,
