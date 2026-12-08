@@ -10,7 +10,7 @@ editor@airr.science
 
 December 2026 (Version 2; v1 deposited February 2026)
 Record: ARR-2026-7709A2RGAP84Y9YZ | Code & Lean 4.36.0:
-lluiseriksson/lattice-gauge-orbit-ricci-lsi-v2 (tag v1.0.2)
+lluiseriksson/lattice-gauge-orbit-ricci-lsi-v2 (tag v1.0.3)
 
 Abstract
 We present a self-contained geometric, analytic, and formally verified treatment of the
@@ -734,13 +734,14 @@ Cayley/Euler–Rodrigues map q = (w, x, y, z) ∈ Z4 \ {0} 7→ Adq ∈ SO(3, Q)
 (1, 1, 0, 0) (Rx (π/2)) and q2 = (1, 0, 0, 1) (Rz (π/2)) in SO(3, Z) gives ∆U = diag(2, 4, 2), so
 ⟨ξ, ∆U ξ⟩ ≥ 2∥ξ∥2 , ker(∆U ) = {0}, and det(∆U ) = 16 (machine-checked in Lean 4: bouquetS
 U2Irr_faddeevPopov_pos).
-• 2 × 2 periodic torus (|V | = 4, |E| = 8, b1 = 5, dim A = 24, dim Breg = 12, vertices
-0=(0, 0), 1=(1, 0), 2=(0, 1), 3=(1, 1), oriented edges (0, 1), (1, 0), (2, 3), (3, 2), (0, 2), (2, 0), (1, 3), (3, 1)):
-our zero-float SymPy suite verifies exactly (i) trivial connection (qe = (1, 0, 0, 0)) =⇒
-dim ker(∆I ) = 3 (det = 0); (ii) abelian z-axis connection (I3 , Ad(2,0,0,1) , I3 , Ad(3,0,0,1) , I3 , Ad(2,0,0,1) , I3 , Ad(3,0,0
-=⇒ dim ker(∆Uab ) = 1 (det = 0); and (iii) irreducible rational connection (I3 , Ad(1,1,0,0) , I3 , Ad(2,0,1,0) , I3 , Ad(1
-=⇒ dim ker(∆Uirr ) = 0, dim HU = dim ker(d∗U ) = 12, and exact determinant det(∆Uirr ) =
-17,048,064/25 > 0.
+• 2 × 2 periodic torus (|V | = 4, |E| = 8, b1 = 5, dim A = 24, dim Breg = 12; vertices
+0=(0, 0), 1=(1, 0), 2=(0, 1), 3=(1, 1); oriented edges (0, 1), (1, 0), (2, 3), (3, 2), (0, 2), (2, 0),
+(1, 3), (3, 1)): our zero-float SymPy suite verifies exactly (i) trivial connection (qe = (1, 0, 0, 0))
+=⇒ dim ker(∆I ) = 3 (det = 0); (ii) abelian z-axis connection with link transports I3 ,
+Ad(2,0,0,1) , I3 , Ad(3,0,0,1) , I3 , Ad(2,0,0,1) , I3 , Ad(3,0,0,1) =⇒ dim ker(∆Uab ) = 1 (det = 0);
+and (iii) irreducible rational connection with link transports I3 , Ad(1,1,0,0) , I3 , Ad(2,0,1,0) , I3 ,
+Ad(1,1,1,1) , I3 , Ad(1,1,0,0) =⇒ dim ker(∆Uirr ) = 0, dim HU = dim ker(d∗U ) = 12, and exact
+determinant det(∆Uirr ) = 17,048,064/25 > 0.
 Remark 3.4 (Weighted Quotient Geometry and Persistence of N = dim A). On Breg , the quotient
 map π : Airr → Breg is a Riemannian submersion whose pushforward volume measure ν =
 π# VolA is a weighted
@@ -786,37 +787,30 @@ are essentially non-branching and K > 0, the Cavalletti–Milman globalization t
 Corollary 13.7] yields full equivalence RCD∗ (K, N ) ⇐⇒ RCD(K, N ).
 Definition 4.2 (Log-Sobolev Convention). A probability measure µ on a metric-measure space
 (X, d, µ) satisfies LSI(α) (α > 0) if for every Lipschitz function f : X → R,
-Entµ (f ) :=
-2
+Entµ (f 2 ) :=
 
 Z
 X
 
-f log f dµ −
-2
-
-2
+f 2 log f 2 dµ −
 
 Z
 X
 
 
 
-f dµ log
-2
-
+f 2 dµ log
 9
 
-2
-f dµ ≤
-α
+Z
 X
 
-Z
+
+
+f 2 dµ ≤
 
 2
-
-
+α
 
 Z
 X
@@ -1725,7 +1719,7 @@ Formal Verification, Zero-Float Certification, and Formalization Boundary
 
 Every algebraic, combinatorial, spectral, and discrete-geometric component of this manuscript
 is backed by two independent, deterministic, zero-float artifacts in the public MIT repository
-lluiseriksson/lattice-gauge-orbit-ricci-lsi-v2 (release tag v1.0.2, continuous integration green on both main and v1.0.2):
+lluiseriksson/lattice-gauge-orbit-ricci-lsi-v2 (release tag v1.0.3, continuous integration green on both main and v1.0.3):
 1. Standalone Zero-Mathlib Lean 4.36.0 Formalization (lean/LatticeGaugeOrbitRicci.
 lean and lean/AuditAxioms.lean): Compiles cleanly under lean -DwarningAsError=true
 using Lean 4.36.0 core only (zero Mathlib, zero external packages, zero sorry, zero warnings, zero native_decide). All 41 audited theorems listed verbatim in Appendix A pass
