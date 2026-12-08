@@ -4,7 +4,7 @@
 - **Files:** `lean/LatticeGaugeOrbitRicci.lean`, `lean/AuditAxioms.lean`
 - **Compiler:** Lean 4.36.0 (`leanprover/lean4:v4.36.0`), `-DwarningAsError=true`
 - **Dependencies:** Core Lean 4 (`Init` / `Std`) only — ZERO Mathlib, ZERO external packages.
-- **Counts:** 39 audited theorems, 0 `sorry`, 0 warnings, 0 `native_decide`.
+- **Counts:** 41 audited theorems, 0 `sorry`, 0 warnings, 0 `native_decide`.
 - **Axioms:** Strictly within `[propext, Classical.choice, Quot.sound]`.
 
 ## 2. AST-Audited Zero-Float Exact Python/SymPy Suite
