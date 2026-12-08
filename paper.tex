@@ -1,0 +1,631 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{mathtools}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{geometry}
+\usepackage[colorlinks=true,linkcolor=blue!60!black,citecolor=blue!60!black,urlcolor=blue!60!black]{hyperref}
+\usepackage{enumitem}
+\usepackage{microtype}
+\usepackage{xurl}
+\emergencystretch=2.5em
+
+\geometry{a4paper,left=2.6cm,right=2.3cm,top=2.4cm,bottom=2.4cm}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\Ad}{\operatorname{Ad}}
+\newcommand{\ad}{\operatorname{ad}}
+\newcommand{\Ric}{\operatorname{Ric}}
+\newcommand{\Hess}{\operatorname{Hess}}
+\newcommand{\Vol}{\operatorname{Vol}}
+\newcommand{\Ent}{\operatorname{Ent}}
+\newcommand{\osc}{\operatorname{osc}}
+\newcommand{\diam}{\operatorname{diam}}
+\newcommand{\codim}{\operatorname{codim}}
+\newcommand{\Hol}{\operatorname{Hol}}
+\newcommand{\Stab}{\operatorname{Stab}}
+\newcommand{\SU}{\mathrm{SU}}
+\newcommand{\U}{\mathrm{U}}
+\newcommand{\SO}{\mathrm{SO}}
+\newcommand{\su}{\mathfrak{su}}
+\newcommand{\gl}{\mathfrak{gl}}
+\newcommand{\RCD}{\mathrm{RCD}}
+\newcommand{\CD}{\mathrm{CD}}
+\newcommand{\LSI}{\mathrm{LSI}}
+
+\title{\textbf{Ricci Curvature, Sharp Sectional Bounds, Covariant Faddeev--Popov Geometry, and Finite-Dimensional Log-Sobolev Inequalities on the Orbit Space of $\SU(N_c)$ Lattice Gauge Theory}}
+
+\author{Lluis Eriksson\\
+\small Independent Researcher, \"Ostersund, Sweden\\
+\small \texttt{editor@airr.science}}
+
+\date{December 2026 (Version 2; v1 deposited February 2026)\\
+\small Record: \href{https://airr.science/papers/ARR-2026-7709A2RGAP84Y9YZ/}{ARR-2026-7709A2RGAP84Y9YZ} \;\textbar\;
+Code \& Lean 4.36.0: \href{https://github.com/lluiseriksson/lattice-gauge-orbit-ricci-lsi-v2}{\texttt{lluiseriksson/lattice-gauge-orbit-ricci-lsi-v2}}}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We present a self-contained geometric, analytic, and formally verified treatment of the orbit space $\mathcal{B} = \mathcal{A}/\mathcal{G}$ of finite-volume $\SU(N_c)$ lattice gauge theory on an arbitrary finite connected oriented graph $\Gamma = (V,E)$ (specializing to the periodic torus $\Lambda = (\mathbb{Z}/L\mathbb{Z})^d$, $d \ge 2$, $L \ge 2$), equipped with the one-parameter bi-invariant metric family $\langle X, Y \rangle_c = -c \tr(XY)$ ($c > 0$). This v2 revision of \href{https://airr.science/papers/ARR-2026-7709A2RGAP84Y9YZ/}{ARR-2026-7709A2RGAP84Y9YZ} replaces all unproved general-$N_c$ assertions and floating-point checks of v1 with complete proofs, a standalone zero-Mathlib Lean~4.36.0 formalization (39 audited theorems, \texttt{-DwarningAsError=true}, 0 \texttt{sorry}, 0 warnings, 0 \texttt{native\_decide}, axioms strictly within \texttt{[propext, Classical.choice, Quot.sound]}), and an AST-audited zero-float exact rational/symbolic Python/SymPy suite (5 suites, 7/7 \texttt{pytest -W error}). Six substantive results sharpen and extend v1:
+(1) a direct all-$N_c$ matrix-unit Killing trace proof yielding $B_{\su(N_c)}(X,Y) = 2N_c \tr(XY)$, Einstein constant $\lambda(N_c, c) = N_c/(2c)$, the exact four-convention scaling square ($c \in \{2, 1, N_c, 2N_c\}$), and a four-line spectral proof of the sharp all-$N_c$ sectional curvature range $0 \le K_G(X,Y) \le 1/(2c)$;
+(2) the exact discrete covariant Hodge splitting $T_U\mathcal{A} = \operatorname{im}(d_U) \oplus_\perp \ker(d_U^*)$ and Faddeev--Popov Laplacian $\Delta_U = d_U^* d_U$, proving $\ker(\Delta_U) \cong \operatorname{Lie}(Z_G(\Hol_{x_0}(U)))$, the exact regular orbit-space dimension $\dim \mathcal{B}_{\mathrm{reg}} = (b_1(\Gamma)-1)(N_c^2-1)$ for $b_1(\Gamma) \ge 2$, and the exact maximal reducible-stratum codimension $\codim(\mathcal{A}_{\mathrm{red}}) = 2(b_1(\Gamma)-1)(N_c-1) \ge 2(N_c-1)$;
+(3) synthetic curvature-dimension $\RCD(N_c/(2c), |E|(N_c^2-1))$ on $(\mathcal{B}, d_{\mathcal{B}}, \bar{\nu})$ yielding the sharp finite-dimensional Bakry--\'Emery LSI, Lichnerowicz spectral gap, Talagrand $T_2$, and Herbst sub-Gaussian concentration package with constant $\alpha_0(N_c,c,|E|) = \frac{N}{N-1}\frac{N_c}{2c} > \frac{N_c}{2c}$ ($N = |E|(N_c^2-1)$);
+(4) an exact Weyl-alcove geodesic diameter theorem $\diam(\SU(N_c), g_c) = 2\pi\sqrt{c\lfloor N_c/2\rfloor \lceil N_c/2\rceil / N_c}$, matching Bonnet--Myers identically at $N_c=2$ and strictly improving it for all $N_c \ge 3$ (asymptotic ratio $1/\sqrt{2}$);
+(5) a self-contained Rothaus proof of Holley--Stroock perturbation coupled with an exact all-$N_c$ Wilson single-plaquette oscillation theorem ($\omega(N_c)=2$ for even $N_c$, $\omega(N_c) = 1+\cos(\pi/N_c)$ for odd $N_c$, with an algebraic sum-of-squares certificate proving $\omega(3)=3/2$ for $\SU(3)$), boosting certified $\SU(3)$ small-lattice Wilson LSI bounds by factors exceeding $1.32\times$ to $55.46\times$ over v1; and
+(6) an explicit volume-scaling diagnosis and formalization boundary certifying strictly finite-volume and single-scale bounds, with no claim of a volume-uniform LSI or continuum Yang--Mills mass gap.
+\end{abstract}
+
+\tableofcontents
+
+\section{Introduction}
+
+\subsection{Motivation and Scope}
+Understanding the Riemannian and metric-measure geometry of gauge orbit spaces is a foundational ingredient in rigorous analyses of lattice gauge theories \cite{Wilson1974} and multiscale renormalization-group (RG) decompositions \cite{Balaban1989}, motivated broadly by the Yang--Mills mass gap problem \cite{JaffeWitten2006}. In a finite lattice volume, the configuration space $\mathcal{A} = G^{|E|}$ of link variables in a compact semisimple gauge group $G = \SU(N_c)$ carries a natural bi-invariant product metric invariant under the local gauge group $\mathcal{G} = G^{|V|}$. Passing to the quotient $\mathcal{B} = \mathcal{A}/\mathcal{G}$ removes redundant gauge degrees of freedom but introduces metric singularities along the stratum of reducible connections where stabilizer dimensions jump.
+
+Version~1 of this record (\href{https://airr.science/papers/ARR-2026-7709A2RGAP84Y9YZ/}{ARR-2026-7709A2RGAP84Y9YZ}) observed that applying the synthetic quotient-stability theorem of Galaz-Garc\'ia, Kell, Mondino, and Sosa \cite{GKMS2018} to the Einstein product manifold $\mathcal{A}$ bypasses smooth O'Neill submersion computations on the singular stratum and yields $\RCD^*(N_c/4, \dim\mathcal{A})$ and an infinite-dimensional Bakry--\'Emery log-Sobolev inequality (LSI) with constant $\alpha = (N_c/4)e^{-\osc(\Phi)}$. However, v1 left several mathematical, quantitative, and verification gaps: (i) the general-$N_c$ Casimir identity $f_{acd}f_{bcd} = N_c \delta_{ab}$ was asserted without an all-$N_c$ proof and only checked numerically in floating point for $N_c \in \{2,3,4\}$; (ii) the sectional curvature range of $\SU(N_c)$ was estimated by random sampling rather than proved; (iii) the reducible-stratum codimension and regular quotient dimension were stated heuristically, and the role of the non-constant orbit-volume Jacobian in preventing naive replacement of $N=\dim\mathcal{A}$ by $\dim\mathcal{B}_{\mathrm{reg}}$ was omitted; (iv) the finite dimension $N = |E|(N_c^2-1)$ was discarded when deriving the LSI, forfeiting the sharp factor $N/(N-1)$, Lichnerowicz gap, Talagrand $T_2$, concentration, and diameter comparisons; (v) the Wilson plaquette oscillation on $\SU(N_c)$ was not analyzed, missing the exact parity-dependent sharpening $\omega(3)=3/2$ vs.\ $2$; and (vi) v1 relied on an unlinked external repository with floating-point NumPy/SciPy scripts and no machine-checked proofs.
+
+\subsection{Summary of Main Results in Version 2}
+This v2 revision is completely self-contained, removes all external code dependencies and floating-point verification, and establishes six main theorems:
+\begin{enumerate}[leftmargin=*,nosep,label=(\arabic*)]
+\item \textbf{All-$N_c$ Killing trace, Einstein constant, and sharp sectional range} (Theorems~\ref{thm:killing}, \ref{thm:einstein}, and \ref{thm:sectional}): Direct matrix-unit proof that $B_{\su(N_c)}(X,Y) = 2N_c \tr(XY)$ for every $N_c \ge 2$, $\Ric_{\mathcal{A}} = \frac{N_c}{2c}g_{\mathcal{A},c}$, the four-convention scaling square ($c \in \{2,1,N_c,2N_c\}$), and a four-line spectral proof that $0 \le K_G(X,Y) \le \frac{1}{2c}$ for all $N_c \ge 2$ with exact extremal witnesses.
+\item \textbf{Covariant Hodge splitting, Faddeev--Popov geometry, and exact stratification} (Theorems~\ref{thm:hodge} and \ref{thm:stratification}): Exact discrete covariant adjunction $\langle d_U\xi, X\rangle = \langle \xi, d_U^* X\rangle$, Faddeev--Popov Laplacian $\Delta_U = d_U^* d_U$ with $\ker(\Delta_U) \cong \operatorname{Lie}(Z_G(\Hol_{x_0}(U)))$, exact regular dimension $\dim\mathcal{B}_{\mathrm{reg}} = (b_1(\Gamma)-1)(N_c^2-1)$ ($b_1(\Gamma) \ge 2$), exact maximal reducible codimension $2(b_1(\Gamma)-1)(N_c-1)$, and an explanation of the weighted quotient Bakry--\'Emery curvature cancellation ($H = -\nabla\log w$).
+\item \textbf{Synthetic $\RCD(K,N)$ and finite-dimensional Bakry--\'Emery package} (Theorems~\ref{thm:rcd} and \ref{thm:functional-package}): $(\mathcal{B}, d_{\mathcal{B}}, \bar{\nu})$ satisfies $\RCD(\frac{N_c}{2c}, |E|(N_c^2-1))$, implying simultaneous finite-dimensional LSI, Lichnerowicz spectral gap, Talagrand $T_2$, and Herbst sub-Gaussian concentration with sharp constant $\alpha_0(N_c,c,|E|) = \frac{N}{N-1}\frac{N_c}{2c} > \frac{N_c}{2c}$.
+\item \textbf{Exact Weyl-alcove diameter vs.\ Bonnet--Myers} (Theorem~\ref{thm:diameter}): Exact geodesic diameter $\diam(\SU(N_c), g_c) = 2\pi\sqrt{c\lfloor N_c/2\rfloor \lceil N_c/2\rceil / N_c}$ for every $N_c \ge 2$, matching Bonnet--Myers identically at $N_c=2$ and strictly improving it for all $N_c \ge 3$ with asymptotic ratio $1/\sqrt{2}$.
+\item \textbf{Self-contained Holley--Stroock and exact all-$N_c$ Wilson plaquette oscillation} (Theorems~\ref{thm:hs} and \ref{thm:wilson-osc}): Complete Rothaus variational proof of Holley--Stroock perturbation paired with the exact oscillation formula $\omega(N_c) = 2$ (even $N_c$) and $\omega(N_c) = 1+\cos(\pi/N_c)$ (odd $N_c \ge 3$), anchored for $\SU(3)$ by the exact algebraic sum-of-squares identity $\operatorname{Re}\tr(U) + \frac{3}{2} = \frac{1}{2}[(1+\cos\theta_1+\cos\theta_2)^2 + (\sin\theta_1-\sin\theta_2)^2] \ge 0$, which yields $\omega(3) = 3/2$.
+\item \textbf{Machine-checked Lean~4.36.0 and zero-float SymPy certification} (Section~\ref{sec:verification}): 39 standalone zero-Mathlib Lean~4.36.0 theorems and 5 AST-audited zero-float exact rational/symbolic Python/SymPy suites (7/7 \texttt{pytest -W error}), with an explicit formalization boundary (Table~\ref{tab:boundary}) separating machine-checked steps from imported metric-measure theorems.
+\end{enumerate}
+
+\subsection{Relation to Companion Works and Epistemic Scope}
+The present paper provides the finite-volume geometric input for single-scale conditional LSIs. In the AIRR.SCIENCE record family, a companion note \cite{ErikssonCurvatureLimits} analyzes structural limits of curvature methods and uses the $c=1$ ($-\tr$) metric convention ($\lambda = N_c/2$), which aligns identically with our convention square (Theorem~\ref{thm:einstein}). A separate conditional program \cite{ErikssonUniformLSI} (and its windowed assembly companions \cite{ErikssonMassGapAssembly,ErikssonResidualBounds,ErikssonLargeField,ErikssonCrossScale}) investigates analytic cross-scale oscillation controls; none of those companion hypotheses are assumed or proved here. As proved explicitly in Corollary~\ref{cor:volume-scaling}, global Holley--Stroock decays exponentially with lattice volume $|\mathcal{P}|$, so this paper establishes strictly finite-volume and single-scale fiber-conditioned inequalities, not a volume-uniform LSI or continuum Yang--Mills mass gap.
+
+\section{Bi-Invariant Geometry of \texorpdfstring{$\SU(N_c)$}{SU(N\_c)} and the Configuration Space}\label{sec:geometry}
+
+\subsection{Setup and Metric Family}
+Let $\Gamma = (V, E)$ be a finite connected oriented graph with $|V| \ge 1$ vertices, $|E| \ge 1$ oriented edges $e = (e^-, e^+)$ (allowing self-loops and parallel edges), and first Betti number $b_1(\Gamma) = |E| - |V| + 1 \ge 0$. The primary lattice specialization is the $d$-dimensional periodic torus $\Lambda = (\mathbb{Z}/L\mathbb{Z})^d$ with $d \ge 2$ and $L \ge 2$, which has $|V| = L^d$, $|E| = d L^d$, and $b_1(\Lambda) = (d-1)L^d + 1 \ge 5$.
+
+Let $G = \SU(N_c)$ ($N_c \ge 2$), with Lie algebra $\mathfrak{g} = \su(N_c) = \{X \in \gl(N_c,\mathbb{C}) : X^* = -X,\; \tr X = 0\}$ of real dimension $\dim G = N_c^2 - 1$. The configuration space $\mathcal{A}$, local gauge group $\mathcal{G}$, gauge action, and orbit space $\mathcal{B}$ are
+\begin{equation}\label{eq:orbit-space}
+\mathcal{A} = \prod_{e \in E} G, \qquad \mathcal{G} = \prod_{x \in V} G, \qquad (g \cdot U)_e = g_{e^+} U_e g_{e^-}^{-1}, \qquad \mathcal{B} = \mathcal{A}/\mathcal{G}.
+\end{equation}
+For any scaling constant $c > 0$, we equip $\mathfrak{g}$ with the $\Ad$-invariant positive-definite inner product
+\begin{equation}\label{eq:metric}
+\langle X, Y \rangle_c := -c \tr(XY) = c \tr(X^* Y), \qquad X, Y \in \su(N_c),
+\end{equation}
+extending by left (equivalently right) translation to a bi-invariant Riemannian metric $g_c$ on $G$, and by orthogonal direct sum to the product metric $g_{\mathcal{A},c}$ on $\mathcal{A}$:
+\begin{equation}\label{eq:prod-metric}
+\langle X, Y \rangle_{\mathcal{A},c} = \sum_{e \in E} \langle X_e, Y_e \rangle_c = -c \sum_{e \in E} \tr(X_e Y_e), \qquad X, Y \in T_U\mathcal{A} \cong \bigoplus_{e \in E} \mathfrak{g},
+\end{equation}
+using right trivialization $T_{U_e} G \cong \mathfrak{g}$ via $X_e \mapsto X_e U_e$. Because $g_c$ is bi-invariant, every element $g \in \mathcal{G}$ acts on $(\mathcal{A}, g_{\mathcal{A},c}, \Vol_{\mathcal{A}})$ by a volume-preserving isometry.
+
+\subsection{All-\texorpdfstring{$N_c$}{N\_c} Killing Form and Einstein Constant}
+
+\begin{theorem}[All-$N_c$ Matrix-Unit Killing Trace Identity]\label{thm:killing}
+For every integer $N_c \ge 2$ and all matrices $X, Y \in \gl(N_c, \mathbb{C})$, the Killing form $B_{\gl(N_c)}(X,Y) := \tr(\ad_X \circ \ad_Y)$ satisfies
+\begin{equation}\label{eq:killing-gl}
+B_{\gl(N_c)}(X,Y) = 2 N_c \tr(XY) - 2 \tr(X)\tr(Y).
+\end{equation}
+Restricting to $\su(N_c)$ yields, identically for every $N_c \ge 2$ and $c > 0$,
+\begin{equation}\label{eq:killing-su}
+B_{\su(N_c)}(X,Y) = 2 N_c \tr(XY) = -\frac{2 N_c}{c} \langle X, Y \rangle_c.
+\end{equation}
+In any $g_c$-orthonormal basis $\{T_a\}_{a=1}^{N_c^2-1}$ of $\su(N_c)$ with real structure constants $[T_a, T_b] = \sum_d f_{abd} T_d$, the structure constants are totally antisymmetric and satisfy
+\begin{equation}\label{eq:casimir-all-nc}
+\sum_{c',d=1}^{N_c^2-1} f_{ac'd} f_{bc'd} = \frac{2 N_c}{c}\,\delta_{ab}.
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+Consider the standard matrix-unit basis $\{E_{ij}\}_{1 \le i,j \le N_c}$ of $\gl(N_c,\mathbb{C})$. Direct expansion gives
+\[
+\ad_X(\ad_Y(E_{ij})) = X(Y E_{ij} - E_{ij} Y) - (Y E_{ij} - E_{ij} Y) X
+= (XY) E_{ij} - X E_{ij} Y - Y E_{ij} X + E_{ij} (YX).
+\]
+Extracting the $(i,j)$-matrix entry (the diagonal coefficient of $E_{ij}$ in $\ad_X \circ \ad_Y(E_{ij})$) yields
+\[
+\bigl[\ad_X(\ad_Y(E_{ij}))\bigr]_{ij} = (XY)_{ii} - X_{ii} Y_{jj} - Y_{ii} X_{jj} + (YX)_{jj}.
+\]
+Summing over all $1 \le i, j \le N_c$ and using trace cyclicity $\tr(YX) = \tr(XY)$ gives
+\begin{align*}
+B_{\gl(N_c)}(X,Y) &= N_c \tr(XY) - (\tr X)(\tr Y) - (\tr Y)(\tr X) + N_c \tr(YX) \\
+&= 2 N_c \tr(XY) - 2 \tr(X)\tr(Y),
+\end{align*}
+establishing \eqref{eq:killing-gl} (machine-checked over $\mathbb{Z}$ for arbitrary $n \in \mathbb{N}$ in Lean~4, Theorems \texttt{matTr\_mul\_comm} and \texttt{killingGL\_exact}).
+
+Now let $X, Y \in \su(N_c)$. Since $\gl(N_c,\mathbb{C}) = \su(N_c) \otimes_{\mathbb{R}} \mathbb{C} \oplus \mathbb{C} I_{N_c}$ and $\ad_X(I_{N_c}) = 0$, the real trace of $\ad_X \circ \ad_Y$ on $\su(N_c)$ equals the complex trace of its $\mathbb{C}$-linear extension on $\gl(N_c,\mathbb{C})$. Since $\tr X = \tr Y = 0$, \eqref{eq:killing-gl} reduces to $B_{\su(N_c)}(X,Y) = 2 N_c \tr(XY) = -\frac{2N_c}{c}\langle X,Y\rangle_c$ (Lean~4: \texttt{killingSU\_exact}).
+
+Finally, $\Ad$-invariance of $\langle \cdot,\cdot\rangle_c$ implies $\langle [T_a,T_b], T_d \rangle_c = -\langle T_b, [T_a,T_d]\rangle_c$, so $f_{abd}$ is totally antisymmetric. Expanding $\tr(\ad_{T_a}\circ\ad_{T_b})$ in $\{T_d\}$ gives
+\[
+B_{\su(N_c)}(T_a, T_b) = \sum_{c',d} f_{bc'd} f_{adc'} = -\sum_{c',d} f_{ac'd} f_{bc'd},
+\]
+and comparing with $B_{\su(N_c)}(T_a, T_b) = -\frac{2N_c}{c}\delta_{ab}$ proves \eqref{eq:casimir-all-nc}.
+\end{proof}
+
+\begin{theorem}[Einstein Property and Metric-Convention Square]\label{thm:einstein}
+For every $N_c \ge 2$ and $c > 0$, $(G, g_c)$ and the product configuration space $(\mathcal{A}, g_{\mathcal{A},c})$ are Einstein manifolds with identical Einstein constant
+\begin{equation}\label{eq:einstein}
+\Ric_G = \lambda(N_c, c)\, g_c, \qquad \Ric_{\mathcal{A}} = \lambda(N_c, c)\, g_{\mathcal{A},c}, \qquad \lambda(N_c, c) := \frac{N_c}{2c}.
+\end{equation}
+Under metric rescaling $g_{\kappa c} = \kappa g_c$ ($\kappa > 0$), the $(0,2)$ Ricci tensor is invariant and the Einstein constant scales as $\lambda(N_c, \kappa c) = \kappa^{-1} \lambda(N_c, c)$. In particular, the four standard normalizations satisfy:
+\begin{center}
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+Normalization & $c$ & Metric $\langle X,Y\rangle_c$ & Einstein $\lambda(N_c, c)$ & $\SU(2) \;/\; \SU(3) \;/\; \SU(4)$ \\
+\midrule
+Standard v1/v2 & $2$ & $-2\tr(XY)$ & $N_c/4$ & $1/2 \;/\; 3/4 \;/\; 1$ \\
+Companion \cite{ErikssonCurvatureLimits} & $1$ & $-\tr(XY)$ & $N_c/2$ & $1 \;/\; 3/2 \;/\; 2$ \\
+Color-scaled & $N_c$ & $-N_c\tr(XY)$ & $1/2$ & $1/2 \;/\; 1/2 \;/\; 1/2$ \\
+Canonical Killing & $2N_c$ & $-B_{\su(N_c)}(X,Y)$ & $1/4$ & $1/4 \;/\; 1/4 \;/\; 1/4$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+\end{theorem}
+
+\begin{proof}
+By Milnor's curvature formula for bi-invariant metrics on compact Lie groups \cite[Lemma~7.2 and Corollary~7.6]{Milnor1976}, the Riemannian sectional and Ricci curvatures of $(G, g_c)$ are
+\begin{equation}\label{eq:milnor}
+K_G(X, Y) = \frac{1}{4}\|[X,Y]\|_c^2 \quad (X \perp Y,\; \|X\|_c = \|Y\|_c = 1), \qquad \Ric_G(X,Y) = -\frac{1}{4} B_{\su(N_c)}(X,Y).
+\end{equation}
+Substituting \eqref{eq:killing-su} immediately yields $\Ric_G(X,Y) = \frac{N_c}{2c}\langle X,Y\rangle_c$. Because $(\mathcal{A}, g_{\mathcal{A},c})$ is the Riemannian product of $|E|$ copies of $(G, g_c)$, mixed Ricci components vanish and $\Ric_{\mathcal{A}}(X,Y) = \sum_{e \in E} \Ric_G(X_e, Y_e) = \frac{N_c}{2c}\langle X,Y\rangle_{\mathcal{A},c}$. The scaling law $\lambda(N_c, \kappa c) = \kappa^{-1}\lambda(N_c,c)$ and the four table entries are immediate (Lean~4: \texttt{einsteinConst\_scaling} and \texttt{convention\_c2/c1/cNc/killing}).
+\end{proof}
+
+\subsection{Sharp All-\texorpdfstring{$N_c$}{N\_c} Sectional Curvature Range}
+
+\begin{theorem}[Exact Sharp Sectional Curvature Range of $\SU(N_c)$]\label{thm:sectional}
+For every integer $N_c \ge 2$, every $c > 0$, and every $g_c$-orthonormal $2$-plane $\operatorname{span}(X,Y) \subset \su(N_c)$,
+\begin{equation}\label{eq:sectional-range}
+0 \le K_G(X, Y) = \frac{1}{4}\|[X, Y]\|_c^2 \le \frac{1}{2c}.
+\end{equation}
+Both endpoints are attained exactly:
+\begin{enumerate}[leftmargin=*,nosep,label=(\roman*)]
+\item For $N_c = 2$, $K_G \equiv \frac{1}{2c}$ is constant ($G$ is the round $3$-sphere $S^3$ of radius $\sqrt{2c}$).
+\item For every $N_c \ge 3$, $\min K_G = 0$ is attained on every Cartan $2$-plane (e.g.\ $\operatorname{span}(T_3, T_8)$ in $\su(3)$), and $\max K_G = \frac{1}{2c}$ is attained on every embedded root $\su(2)$ $2$-plane (e.g.\ $\operatorname{span}(T_1, T_2)$).
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Since $\|Z\|_c^2 = c\|Z\|_F^2$ where $\|Z\|_F^2 = \tr(Z^* Z)$ is the Frobenius norm, the upper bound $K_G(X,Y) \le \frac{1}{2c}$ is equivalent to the skew-Hermitian specialization of the B\"ottcher--Wenzel inequality \cite{BottcherWenzel2008}:
+\begin{equation}\label{eq:commutator-bw}
+\|[X, Y]\|_F^2 \le 2 \|X\|_F^2 \|Y\|_F^2 \qquad \forall X, Y \in \su(N_c).
+\end{equation}
+We give a self-contained four-line proof of \eqref{eq:commutator-bw}. Since $X \in \su(N_c)$ is skew-Hermitian, there exists $U \in \U(N_c)$ such that $U^* X U = i \operatorname{diag}(\lambda_1, \dots, \lambda_{N_c})$ with $\lambda_j \in \mathbb{R}$. Setting $\tilde{Y} = U^* Y U$, unitary invariance of $\|\cdot\|_F$ gives $\|X\|_F^2 = \sum_{r=1}^{N_c} \lambda_r^2$, $\|Y\|_F^2 = \sum_{j,k} |\tilde{Y}_{jk}|^2$, and $[U^* X U, \tilde{Y}]_{jk} = i(\lambda_j - \lambda_k)\tilde{Y}_{jk}$. Hence
+\[
+\|[X, Y]\|_F^2 = \sum_{j,k=1}^{N_c} (\lambda_j - \lambda_k)^2 |\tilde{Y}_{jk}|^2.
+\]
+For $j = k$ the factor $(\lambda_j - \lambda_k)^2$ vanishes; for $j \neq k$,
+\[
+(\lambda_j - \lambda_k)^2 \le 2(\lambda_j^2 + \lambda_k^2) \le 2 \sum_{r=1}^{N_c} \lambda_r^2 = 2 \|X\|_F^2.
+\]
+Multiplying by $|\tilde{Y}_{jk}|^2 \ge 0$ and summing over $j,k$ yields $\|[X,Y]\|_F^2 \le 2\|X\|_F^2 \|Y\|_F^2$ (machine-checked for arbitrary $n \in \mathbb{N}$ in Lean~4, Theorems \texttt{spectral\_commutator\_bound} and \texttt{spectral\_commutator\_nonneg}). Rescaling to $\|\cdot\|_c$ gives
+\[
+K_G(X,Y) = \frac{1}{4} c \|[X,Y]\|_F^2 \le \frac{c}{2} \|X\|_F^2 \|Y\|_F^2 = \frac{1}{2c} \|X\|_c^2 \|Y\|_c^2 = \frac{1}{2c}.
+\]
+For tightness, embed the orthonormal Pauli generators $T_a = -\frac{i}{\sqrt{2c}}\sigma_a$ ($a=1,2,3$) into the top-left $2\times 2$ block of $\su(N_c)$. They satisfy $\|T_a\|_c = 1$ and $[T_1, T_2] = \sqrt{2/c}\, T_3$, so $K_G(T_1, T_2) = \frac{1}{4}(2/c) = \frac{1}{2c}$ (Lean~4: \texttt{spectral\_commutator\_root\_tight}). For $N_c=2$, any orthonormal pair in $\su(2)$ spans the orthogonal complement of a unit vector $Z$, so $\|[X,Y]\|_c^2 = \frac{2}{c}$ identically. For $N_c \ge 3$, the Cartan subalgebra has dimension $N_c - 1 \ge 2$, and any two orthonormal commuting diagonal generators satisfy $K_G(X,Y)=0$.
+\end{proof}
+
+\begin{remark}[Exact Symbolic Tensor Audit for $\SU(2)$, $\SU(3)$, and $\SU(4)$]
+In the $c=2$ convention, the basis $T_a = -\frac{i}{2}\sigma_a$ for $\SU(2)$ satisfies $[T_a, T_b] = +\varepsilon_{abc} T_c$ with $f_{123} = +1$ (fixing the sign slip of early drafts, verified in Lean~4: \texttt{su2\_eps\_antisymm}, \texttt{su2\_casimir\_exact}), and the Gell-Mann basis $T_a = -\frac{i}{2}\lambda_a$ for $\SU(3)$ has exact structure constants in $\frac{1}{2}\mathbb{Z}[\sqrt{3}]$ satisfying $\sum_{c,d} f_{acd}f_{bcd} = 3\delta_{ab}$ (Lean~4: \texttt{su3\_casimir\_rational\_part}, \texttt{su3\_casimir\_irrational\_part}, \texttt{su3\_cartan\_flat\_and\_root\_max}). Our zero-float SymPy suite (Section~\ref{sec:verification}) verifies the complete Einstein tensor $\Ric(T_a,T_b) = \frac{N_c}{4}\delta_{ab}$ for all pairs $(a,b)$ in $\SU(2)$ ($3\times 3$), $\SU(3)$ ($8\times 8$), and $\SU(4)$ ($15\times 15$, 174 nonzero $f_{abc}$ entries), and certifies the exact basis-plane sectional spectra: $\{1/4\}$ for $\SU(2)$, $\{0, 1/16, 3/16, 1/4\}$ for $\SU(3)$, and $\{0, 1/48, 1/16, 1/12, 1/6, 3/16, 1/4\}$ for $\SU(4)$.
+\end{remark}
+
+\section{Covariant Discrete Hodge Decomposition and Orbit-Space Stratification}\label{sec:hodge}
+
+\subsection{Covariant Exterior Derivative and Faddeev--Popov Laplacian}
+Fix a connection $U \in \mathcal{A}$. Differentiating the gauge action $(g\cdot U)_e = g_{e^+} U_e g_{e^-}^{-1}$ at $g = e^{t\xi}$ ($\xi \in \operatorname{Lie}(\mathcal{G}) = \mathfrak{g}^{|V|}$) in right trivialization defines the \emph{gauge-covariant discrete exterior derivative} $d_U : \mathfrak{g}^{|V|} \to \mathfrak{g}^{|E|}$:
+\begin{equation}\label{eq:cov-diff}
+(d_U \xi)_e := \xi_{e^+} - \Ad_{U_e}(\xi_{e^-}), \qquad e = (e^-, e^+) \in E.
+\end{equation}
+The vertical subspace is $V_U := \operatorname{im}(d_U) \subset T_U\mathcal{A}$, and the horizontal subspace is its $g_{\mathcal{A},c}$-orthogonal complement $H_U := V_U^\perp$.
+
+\begin{theorem}[Covariant Hodge Splitting and Faddeev--Popov Laplacian]\label{thm:hodge}
+Equip $\mathfrak{g}^{|V|}$ and $\mathfrak{g}^{|E|}$ with the direct-sum inner products $\langle \cdot,\cdot\rangle_{V,c}$ and $\langle \cdot,\cdot\rangle_{E,c}$.
+\begin{enumerate}[leftmargin=*,nosep,label=(\roman*)]
+\item \emph{(Exact adjunction and horizontal characterization)} The formal adjoint $d_U^* : \mathfrak{g}^{|E|} \to \mathfrak{g}^{|V|}$ satisfying $\langle d_U \xi, X \rangle_{E,c} = \langle \xi, d_U^* X \rangle_{V,c}$ is the covariant discrete divergence
+\begin{equation}\label{eq:cov-div}
+(d_U^* X)_x = \sum_{e:\, e^+ = x} X_e - \sum_{e:\, e^- = x} \Ad_{U_e^{-1}}(X_e), \qquad x \in V.
+\end{equation}
+Hence $T_U\mathcal{A} = \operatorname{im}(d_U) \oplus_\perp \ker(d_U^*)$, i.e.\ $X \in H_U \iff d_U^* X = 0$.
+\item \emph{(Faddeev--Popov Laplacian)} The operator $\Delta_U := d_U^* d_U : \mathfrak{g}^{|V|} \to \mathfrak{g}^{|V|}$ acts explicitly by
+\begin{equation}\label{eq:fp-laplacian}
+(\Delta_U \xi)_x = \deg_\Gamma(x)\, \xi_x - \sum_{e:\, e^+ = x} \Ad_{U_e}(\xi_{e^-}) - \sum_{e:\, e^- = x} \Ad_{U_e^{-1}}(\xi_{e^+}),
+\end{equation}
+where $\deg_\Gamma(x) = |\{e: e^+=x\}| + |\{e: e^-=x\}|$. It is symmetric and positive semi-definite: $\langle \xi, \Delta_U \xi\rangle_{V,c} = \|d_U \xi\|_{E,c}^2 \ge 0$.
+\item \emph{(Kernel--holonomy correspondence)} For any base vertex $x_0 \in V$,
+\begin{equation}\label{eq:ker-holonomy}
+\ker(\Delta_U) = \ker(d_U) \cong \bigl\{\zeta \in \mathfrak{g} : \Ad_{W_\gamma}(\zeta) = \zeta \;\;\forall \gamma \in \pi_1(\Gamma, x_0)\bigr\} = \operatorname{Lie}\bigl(Z_G(\Hol_{x_0}(U))\bigr),
+\end{equation}
+where $W_\gamma \in G$ denotes the ordered path-product holonomy along a loop $\gamma$ based at $x_0$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+For (i), since $\Ad_{U_e}$ is orthogonal for $\langle \cdot,\cdot\rangle_c$ with adjoint $\Ad_{U_e^{-1}}$,
+\begin{align*}
+\langle d_U \xi, X\rangle_{E,c} &= \sum_{e \in E} \bigl(\langle \xi_{e^+}, X_e\rangle_c - \langle \xi_{e^-}, \Ad_{U_e^{-1}} X_e\rangle_c\bigr) \\
+&= \sum_{x \in V} \Bigl\langle \xi_x,\, \sum_{e^+=x} X_e - \sum_{e^-=x} \Ad_{U_e^{-1}} X_e\Bigr\rangle_c = \langle \xi, d_U^* X\rangle_{V,c}.
+\end{align*}
+Thus $H_U = (\operatorname{im} d_U)^\perp = \ker(d_U^*)$. For (ii), substituting \eqref{eq:cov-diff} into \eqref{eq:cov-div} and using $\Ad_{U_e^{-1}}\circ \Ad_{U_e} = \mathrm{id}_{\mathfrak{g}}$ gives \eqref{eq:fp-laplacian}; symmetry and $\langle \xi, \Delta_U \xi\rangle = \|d_U \xi\|^2 \ge 0$ follow immediately from (i). For (iii), $\Delta_U \xi = 0 \implies \|d_U\xi\|^2 = 0 \implies d_U\xi = 0$, and conversely $d_U\xi = 0 \implies \Delta_U\xi = 0$ (parts (i)--(iii) up to $\ker\Delta_U = \ker d_U$ are machine-checked in Lean~4: \nolinkurl{covDiff_adj_covDiv}, \nolinkurl{hodge_orthogonality}, \nolinkurl{faddeevPopov_symm}, \nolinkurl{faddeevPopov_quad_nonneg}, and \nolinkurl{faddeevPopov_ker_iff}). Finally, $d_U\xi = 0$ means $\xi_{e^+} = \Ad_{U_e}(\xi_{e^-})$ for every edge $e \in E$. Because $\Gamma$ is connected, $\xi_x$ is uniquely determined by $\zeta := \xi_{x_0}$ via parallel transport along a spanning tree $T \subset E$, and consistency across every cotree edge $e \in E \setminus T$ is equivalent to $\Ad_{W_{\gamma_e}}(\zeta) = \zeta$ for the fundamental loop $\gamma_e$, proving \eqref{eq:ker-holonomy}.
+\end{proof}
+
+\subsection{Exact Stratification, Regular Dimension, and Reducible Codimension}
+Fix a spanning tree $T \subset E$ of the connected graph $\Gamma = (V,E)$ ($|T| = |V|-1$) and a base vertex $x_0 \in V$. Applying the unique gauge transformation $g \in \mathcal{G}$ with $g_{x_0} = I$ that sets $U_e = I$ for all $e \in T$ (maximal-tree / axial gauge) gives a canonical homeomorphism (and pushforward Haar measure isomorphism)
+\begin{equation}\label{eq:axial-gauge}
+\mathcal{B} = \mathcal{A}/\mathcal{G} \;\cong_{\mathrm{top,\,meas}}\; G^{b_1(\Gamma)} / \Ad_G, \qquad b_1(\Gamma) = |E| - |V| + 1,
+\end{equation}
+where $G$ acts diagonally by simultaneous conjugation on the $b_1(\Gamma)$ cotree holonomies $(W_1, \dots, W_{b_1})$. (Note that \eqref{eq:axial-gauge} is \emph{not} a Riemannian isometry unless $T = \emptyset$, because horizontal vectors in $H_U = \ker(d_U^*)$ carry non-zero components along tree edges.)
+
+\begin{theorem}[Exact Orbit-Space Stratification and Reducible-Stratum Codimension]\label{thm:stratification}
+Let $\Gamma = (V,E)$ be finite and connected with $b_1 = b_1(\Gamma) = |E| - |V| + 1$, and let $G = \SU(N_c)$ ($N_c \ge 2$).
+\begin{enumerate}[leftmargin=*,nosep,label=(\roman*)]
+\item If $b_1 = 0$ ($\Gamma$ is a tree), $\mathcal{B}$ is a single point ($\dim\mathcal{B} = 0$).
+\item If $b_1 = 1$ ($\Gamma$ is a single loop), no connection is irreducible: the principal stabilizer is a maximal torus $T_G \cong \U(1)^{N_c-1}$, and the regular stratum $\mathcal{B}_{\mathrm{reg}} \cong T_{G,\mathrm{reg}}/W$ has dimension $N_c - 1$.
+\item If $b_1 \ge 2$ (in particular, for every periodic torus $\Lambda = (\mathbb{Z}/L\mathbb{Z})^d$ with $d \ge 2, L \ge 2$, where $b_1(\Lambda) = (d-1)L^d + 1 \ge 5$), the irreducible locus $\mathcal{A}_{\mathrm{irr}} := \{U \in \mathcal{A} : \ker(\Delta_U) = \{0\}\}$ is open, dense, and of full Haar measure. On $\mathcal{A}_{\mathrm{irr}}$, the effective gauge group $\mathcal{G}_{\mathrm{eff}} = \mathcal{G}/\Delta(Z(G))$ acts freely with $\Delta(Z(G)) \cong \mathbb{Z}/N_c\mathbb{Z}$ acting trivially on $\mathcal{A}$, and $\mathcal{B}_{\mathrm{reg}} = \mathcal{A}_{\mathrm{irr}}/\mathcal{G}$ is a smooth manifold of exact dimension
+\begin{equation}\label{eq:dim-breg}
+\dim \mathcal{B}_{\mathrm{reg}} = (b_1 - 1)(N_c^2 - 1) = (|E| - |V|)(N_c^2 - 1) = \dim\mathcal{A} - \dim\mathcal{G}.
+\end{equation}
+Moreover, the reducible locus $\mathcal{A}_{\mathrm{red}} = \mathcal{A} \setminus \mathcal{A}_{\mathrm{irr}}$ is a finite union of closed submanifolds of maximal dimension achieved by Levi subgroups conjugate to $H_{\max} = \mathrm{S}(\U(1)\times \U(N_c-1))$, giving exact codimension
+\begin{equation}\label{eq:codim-red}
+\codim(\mathcal{A}_{\mathrm{red}}) = 2(b_1 - 1)(N_c - 1) \ge 2(N_c - 1) \ge 2.
+\end{equation}
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Parts (i) and (ii) follow directly from \eqref{eq:axial-gauge}: $G^0/\Ad_G = \{\mathrm{pt}\}$ and $G^1/\Ad_G \cong T_G/W$. For (iii), let $b_1 \ge 2$. By Theorem~\ref{thm:hodge}(iii), $U \in \mathcal{A}_{\mathrm{red}}$ if and only if the cotree holonomies $(W_1, \dots, W_{b_1}) \in G^{b_1}$ commute with a non-zero $\zeta \in \su(N_c)$, which holds if and only if all $W_k$ lie in the centralizer $Z_G(\exp(\mathbb{R}\zeta))$. Every proper centralizer of a non-central torus in $\SU(N_c)$ is conjugate to a block-diagonal Levi subgroup $H_{(m_1,\dots,m_r)} = \mathrm{S}(\U(m_1)\times \dots \times \U(m_r))$ with $r \ge 2$ and $\sum m_j = N_c$. Its dimension is $\sum m_j^2 - 1$, which is strictly maximized over partitions with $r \ge 2$ by $(1, N_c - 1)$, giving
+\[
+\dim H_{\max} = 1 + (N_c - 1)^2 - 1 = \dim G - 2(N_c - 1), \qquad \dim(G/H_{\max}) = 2(N_c - 1).
+\]
+In the tree-fixed slice $G^{b_1}$ (of dimension $b_1 \dim G$), the image of the conjugation map $(G/H_{\max}) \times H_{\max}^{b_1} \to G^{b_1}$ has dimension at most
+\[
+\dim(G/H_{\max}) + b_1 \dim H_{\max} = 2(N_c - 1) + b_1\bigl(\dim G - 2(N_c - 1)\bigr) = b_1 \dim G - 2(b_1 - 1)(N_c - 1).
+\]
+Since the normalizer of $H_{\max}$ in $G$ has finite index over $H_{\max}$, the map is finite-to-one on the open subset of tuples generating $H_{\max}$, so this dimension is exact. Pulling back under the principal $\mathcal{G}$-fibration preserves codimension, yielding \eqref{eq:codim-red}. Since $\codim(\mathcal{A}_{\mathrm{red}}) \ge 2 > 0$, $\mathcal{A}_{\mathrm{irr}}$ is open, dense, and full-measure. For $U \in \mathcal{A}_{\mathrm{irr}}$, $\ker\Delta_U = \{0\}$ implies $\dim \mathcal{G}\cdot U = \dim \mathcal{G} = |V|(N_c^2-1)$, yielding \eqref{eq:dim-breg} (dimension, codimension, and torus Betti bounds are machine-checked in Lean~4, Theorems \texttt{dimBReg\_eq\_dimA\_sub\_dimG}, \texttt{codimRed\_ge\_two}, and \texttt{torus\_betti\_ge\_five}).
+\end{proof}
+
+\begin{example}[Exact Zero-Float Rational Faddeev--Popov Witnesses]\label{ex:fp-witnesses}
+Using exact rational unit quaternions $q \mapsto \Ad_q \in \SO(3,\mathbb{Q})$ for $G=\SU(2)$:
+\begin{itemize}[leftmargin=*,nosep]
+\item \textbf{Two-loop bouquet} ($|V|=1, |E|=2, b_1=2, \dim\mathcal{A}=6, \dim\mathcal{B}_{\mathrm{reg}}=3$): choosing $R_1 = R_x(\pi/2)$ and $R_2 = R_z(\pi/2) \in \SO(3,\mathbb{Z})$ gives $\Delta_U = \operatorname{diag}(2, 4, 2)$, so $\langle \xi, \Delta_U \xi\rangle \ge 2\|\xi\|^2$, $\ker(\Delta_U) = \{0\}$, and $\det(\Delta_U) = 16$ (machine-checked in Lean~4: \texttt{bouquetSU2Irr\_faddeevPopov\_pos}).
+\item \textbf{$2\times 2$ periodic torus} ($|V|=4, |E|=8, b_1=5, \dim\mathcal{A}=24, \dim\mathcal{B}_{\mathrm{reg}}=12$): our zero-float SymPy suite verifies exactly (i) trivial connection $U \equiv I \implies \dim\ker(\Delta_I) = 3$ ($\det=0$); (ii) abelian $z$-axis connection $\implies \dim\ker(\Delta_{U_{\mathrm{ab}}}) = 1$ ($\det=0$); and (iii) non-commuting rational holonomies $\implies \dim\ker(\Delta_{U_{\mathrm{irr}}}) = 0$, $\dim H_U = \dim\ker(d_U^*) = 12$, and exact determinant $\det(\Delta_{U_{\mathrm{irr}}}) = 17{,}048{,}064 / 25 > 0$.
+\end{itemize}
+\end{example}
+
+\begin{remark}[Weighted Quotient Geometry and Persistence of $N = \dim\mathcal{A}$]\label{rem:weighted}
+On $\mathcal{B}_{\mathrm{reg}}$, the quotient map $\pi : \mathcal{A}_{\mathrm{irr}} \to \mathcal{B}_{\mathrm{reg}}$ is a Riemannian submersion whose pushforward volume measure $\nu = \pi_\#\Vol_{\mathcal{A}}$ is a \emph{weighted} measure $d\nu = w([U])\, d\Vol_{\mathcal{B}_{\mathrm{reg}}}$, where the orbit-volume Jacobian $w([U]) = \Vol(\mathcal{G}\cdot U) \propto \sqrt{\det(\Delta_U)}$ varies across $\mathcal{B}_{\mathrm{reg}}$ and vanishes on the singular stratum $\det(\Delta_U) = 0$. Consequently, the fibers $\mathcal{G}\cdot U$ are \emph{not} totally geodesic (their mean-curvature vector is $H = -\nabla\log w \neq 0$). In O'Neill's Ricci formula \cite{ONeill1966,Besse1987}, the unweighted Ricci tensor $\Ric_{\mathcal{B}}$ contains a mean-curvature derivative term that cancels identically against $-\Hess(\log w)$ in the weighted Bakry--\'Emery Ricci tensor $\Ric_{\mathcal{B},\nu} = \Ric_{\mathcal{B}} - \Hess(\log w) \ge \Ric_{\mathcal{A}} + 3\|A\|^2$. Precisely because $w$ is non-constant, the $N$-Bakry--\'Emery tensor requires the penalization term $-\frac{1}{N-\dim\mathcal{B}_{\mathrm{reg}}} d\log w \otimes d\log w$, which is why the quotient-stability theorem guarantees synthetic dimension $N = \dim\mathcal{A}$ rather than $\dim\mathcal{B}_{\mathrm{reg}}$.
+\end{remark}
+
+\section{Synthetic \texorpdfstring{$\RCD(K,N)$}{RCD(K,N)}, Finite-Dimensional Bakry--\'Emery Package, and Exact Diameter Bounds}\label{sec:rcd}
+
+Equip $\mathcal{B} = \mathcal{A}/\mathcal{G}$ with the quotient distance $d_{\mathcal{B}}([U],[V]) := \inf_{g \in \mathcal{G}} d_{\mathcal{A}}(U, g\cdot V)$ and the normalized pushforward Haar probability measure $\bar{\nu} := \nu / \nu(\mathcal{B}) = \pi_\#(\Vol_{\mathcal{A}}/\Vol(\mathcal{A}))$.
+
+\begin{theorem}[Synthetic Curvature-Dimension of the Orbit Space]\label{thm:rcd}
+For every finite connected graph $\Gamma = (V,E)$ with $|E| \ge 1$, every $N_c \ge 2$, and every $c > 0$, the compact metric-measure space $(\mathcal{B}, d_{\mathcal{B}}, \bar{\nu})$ satisfies the Riemannian curvature-dimension condition $\RCD^*(K, N)$---equivalently $\RCD(K, N)$---with
+\begin{equation}\label{eq:rcd-params}
+K = \frac{N_c}{2c} > 0, \qquad N = \dim\mathcal{A} = |E|(N_c^2 - 1) \ge 3.
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+By Theorem~\ref{thm:einstein}, $(\mathcal{A}, d_{\mathcal{A}}, \Vol_{\mathcal{A}}/\Vol(\mathcal{A}))$ is a smooth compact Riemannian manifold of dimension $N = |E|(N_c^2-1)$ with $\Ric_{\mathcal{A}} = K g_{\mathcal{A},c}$, hence satisfies $\RCD^*(K, N)$ \cite{LottVillani2009,Sturm2006,AGS2014,EKS2015}. The compact Lie group $\mathcal{G} = \SU(N_c)^{|V|}$ acts on $\mathcal{A}$ by measure-preserving isometries (bi-invariance of $g_c$). Applying the quotient-stability theorem of Galaz-Garc\'ia, Kell, Mondino, and Sosa \cite[Theorem~1.1]{GKMS2018}, the quotient $(\mathcal{B}, d_{\mathcal{B}}, \bar{\nu})$ satisfies $\RCD^*(K, N)$. Because $\RCD^*(K,N)$ spaces are essentially non-branching and $K > 0$, the Cavalletti--Milman globalization theorem \cite[Corollary~13.7]{CavallettiMilman2021} yields full equivalence $\RCD^*(K, N) \iff \RCD(K, N)$.
+\end{proof}
+
+\begin{definition}[Log-Sobolev Convention]\label{def:lsi}
+A probability measure $\mu$ on a metric-measure space $(X, d, \mu)$ satisfies $\LSI(\alpha)$ ($\alpha > 0$) if for every Lipschitz function $f : X \to \mathbb{R}$,
+\begin{equation}\label{eq:lsi-def}
+\Ent_\mu(f^2) := \int_X f^2 \log f^2\, d\mu - \Bigl(\int_X f^2\, d\mu\Bigr)\log\Bigl(\int_X f^2\, d\mu\Bigr) \le \frac{2}{\alpha} \int_X |\nabla f|^2\, d\mu,
+\end{equation}
+where $|\nabla f|(x) := \limsup_{y \to x} |f(y)-f(x)|/d(y,x)$ is the local Lipschitz slope. (Under the alternative convention $\Ent_\mu(f^2) \le \rho^{-1}\int |\nabla f|^2 d\mu$, $\rho = \alpha/2$.)
+\end{definition}
+
+\begin{theorem}[Sharp Finite-Dimensional Bakry--\'Emery Functional Package on $\mathcal{B}$]\label{thm:functional-package}
+Under the hypotheses of Theorem~\ref{thm:rcd}, define the finite-dimensional Bakry--\'Emery constant
+\begin{equation}\label{eq:alpha0}
+\alpha_0(N_c, c, |E|) := \frac{N}{N - 1}\, K = \frac{|E|(N_c^2 - 1)}{|E|(N_c^2 - 1) - 1}\cdot \frac{N_c}{2c} > \frac{N_c}{2c}.
+\end{equation}
+Then $(\mathcal{B}, d_{\mathcal{B}}, \bar{\nu})$ simultaneously satisfies:
+\begin{enumerate}[leftmargin=*,nosep,label=(\roman*)]
+\item \emph{(Sharp finite-dimensional LSI)} $\bar{\nu}$ satisfies $\LSI(\alpha_0(N_c, c, |E|))$, strictly sharpening v1's $\alpha_{\mathrm{v1}} = N_c/4$ (at $c=2$) by the exact factor $N/(N-1) > 1$.
+\item \emph{(Lichnerowicz spectral gap / Poincar\'e)} For every Lipschitz $f$ on $\mathcal{B}$, $\operatorname{Var}_{\bar{\nu}}(f) \le \alpha_0(N_c,c,|E|)^{-1}\int_{\mathcal{B}} |\nabla f|^2\, d\bar{\nu}$.
+\item \emph{(Talagrand $T_2$ transport-entropy)} For every probability measure $\rho \bar{\nu} \ll \bar{\nu}$, $W_2^2(\rho\bar{\nu}, \bar{\nu}) \le \frac{2}{\alpha_0(N_c,c,|E|)} \Ent_{\bar{\nu}}(\rho)$.
+\item \emph{(Herbst sub-Gaussian concentration)} For every $1$-Lipschitz gauge-invariant observable $F : \mathcal{B} \to \mathbb{R}$ and every $t > 0$,
+\begin{equation}\label{eq:herbst}
+\bar{\nu}\bigl(F - \mathbb{E}_{\bar{\nu}}[F] \ge t\bigr) \le \exp\!\left(-\frac{\alpha_0(N_c,c,|E|)\, t^2}{2}\right).
+\end{equation}
+\end{enumerate}
+Moreover, $\alpha_0(N_c, c, |E|)$ is strictly antitone in $|E|$, converging monotonically down to $N_c/(2c)$ as $|E| \to \infty$.
+\end{theorem}
+
+\begin{proof}
+Because $(\mathcal{B}, d_{\mathcal{B}}, \bar{\nu})$ satisfies $\RCD(K, N)$ with $K > 0$ and $N \ge 3$ (Theorem~\ref{thm:rcd}), the sharp needle-localization theorem of Cavalletti and Mondino \cite[Theorem~1.6 and Theorem~1.7]{CavallettiMondino2017} (extending Bakry--\'Emery \cite{BakryEmery1985,BGL2014} to non-smooth $\RCD(K,N)$ spaces) establishes both the sharp finite-dimensional log-Sobolev inequality (i) and the sharp Lichnerowicz spectral gap (ii) with constant $\frac{N}{N-1}K = \alpha_0(N_c,c,|E|)$. The Otto--Villani theorem \cite{OttoVillani2000} in its metric-measure formulation by Gigli and Ledoux \cite[Theorem~1.2]{GigliLedoux2013} implies (iii) directly from (i). The Herbst argument \cite[Proposition~5.4.1]{BGL2014} on metric-measure spaces yields (iv) directly from (i). Strict positivity of the gain $\alpha_0 > N_c/(2c)$ and antitonicity in $|E|$ are machine-checked over exact rationals in Lean~4 (Theorems \texttt{alphaZero\_gt\_einstein} and \texttt{alphaZero\_antitone\_edges}).
+\end{proof}
+
+\subsection{Exact Weyl-Alcove Diameter of \texorpdfstring{$\SU(N_c)$}{SU(N\_c)} vs.\ Bonnet--Myers}
+
+\begin{theorem}[Exact Geodesic Diameter of $\SU(N_c)$ and Quotient Diameter Comparison]\label{thm:diameter}
+For every $N_c \ge 2$ and $c > 0$, the exact Riemannian diameter of $(\SU(N_c), g_c)$ is
+\begin{equation}\label{eq:exact-diam}
+\diam(\SU(N_c), g_c) = 2\pi \sqrt{c\,\frac{\lfloor N_c/2\rfloor \lceil N_c/2\rceil}{N_c}},
+\end{equation}
+attained at the central element $e^{-2\pi i \lfloor N_c/2\rfloor / N_c} I_{N_c} \in Z(\SU(N_c))$. Comparing the direct quotient bound $\diam(\mathcal{B}, d_{\mathcal{B}}) \le \sqrt{|E|}\,\diam(\SU(N_c), g_c)$ with the synthetic Bonnet--Myers bound $\diam_{\mathrm{BM}}(\SU(N_c), g_c) := \pi\sqrt{2c(N_c^2 - 2)/N_c}$ from $\RCD(N_c/(2c), N_c^2-1)$ gives
+\begin{equation}\label{eq:diam-ratio}
+\frac{\diam(\SU(N_c), g_c)^2}{\diam_{\mathrm{BM}}(\SU(N_c), g_c)^2} = \frac{2\lfloor N_c/2\rfloor \lceil N_c/2\rceil}{N_c^2 - 2} \le 1,
+\end{equation}
+with exact equality if and only if $N_c = 2$ ($\diam = 2\pi\sqrt{c/2}$), strict inequality for all $N_c \ge 3$, and limit $1/2$ as $N_c \to \infty$ (asymptotic diameter ratio $1/\sqrt{2}$).
+\end{theorem}
+
+\begin{proof}
+By bi-invariance of $g_c$, $\diam(\SU(N_c), g_c) = \max_{U \in \SU(N_c)} d_c(I, U)$, and since every $U \in \SU(N_c)$ is unitarily conjugate to $\exp(i\operatorname{diag}(\phi_1,\dots,\phi_{N_c}))$ with $\phi \in \mathbb{R}^{N_c}$, $\sum_{j=1}^{N_c} \phi_j = 0$, the geodesic distance from $I$ is
+\[
+d_c(I, U)^2 = c \min\Bigl\{\sum_{j=1}^{N_c} \phi_j^2 : \sum_{j=1}^{N_c} \phi_j = 0,\; e^{i\phi_j} = \text{eigenvalues of } U\Bigr\}.
+\]
+For any minimizing lift $\phi$, we must have $\max_j \phi_j - \min_j \phi_j \le 2\pi$: indeed, if $\phi_a - \phi_b > 2\pi$, replacing $(\phi_a, \phi_b)$ by $(\phi_a - 2\pi, \phi_b + 2\pi)$ preserves $\sum \phi_j = 0$ and the exponentials $e^{i\phi_j}$, while reducing $\sum \phi_j^2$ by $4\pi(\phi_a - \phi_b - 2\pi) > 0$. Thus every minimizing lift lies in the compact convex polytope
+\[
+P_{N_c} := \Bigl\{\phi \in \mathbb{R}^{N_c} : \sum_{j=1}^{N_c} \phi_j = 0,\;\; \max_j \phi_j - \min_j \phi_j \le 2\pi\Bigr\}.
+\]
+Because $f(\phi) = \sum_{j=1}^{N_c} \phi_j^2$ is strictly convex on $P_{N_c}$, its maximum on $P_{N_c}$ is attained at an extreme point of $P_{N_c}$. Suppose $\phi \in P_{N_c}$ has $m = \min_j \phi_j$, $M = \max_j \phi_j$, and at least one coordinate $\phi_r \in (m, M)$ strictly between $m$ and $M$. Perturbing $\phi_r \mapsto \phi_r \pm (N_c - 1)\varepsilon$ and all remaining $N_c - 1$ coordinates by $\mp \varepsilon$ preserves $\sum \phi_j = 0$ and keeps $M - m$ invariant (hence stays in $P_{N_c}$ for small $\varepsilon > 0$), so $\phi$ is not an extreme point. Therefore every extreme point of $P_{N_c}$ has all coordinates in $\{m, M\}$ with $M - m = 2\pi$. If $k \in \{0,\dots,N_c\}$ coordinates equal $M$ and $N_c - k$ equal $m = M - 2\pi$, then $\sum \phi_j = 0$ forces $M = 2\pi(N_c-k)/N_c$ and $m = -2\pi k/N_c$, yielding
+\[
+\sum_{j=1}^{N_c} \phi_j^2 = 4\pi^2 \frac{k(N_c - k)}{N_c} \le 4\pi^2 \frac{\lfloor N_c/2\rfloor \lceil N_c/2\rceil}{N_c}.
+\]
+Conversely, for the central matrix $U_k = e^{-2\pi i k/N_c} I_{N_c} \in \SU(N_c)$ with $k = \lfloor N_c/2\rfloor$, every lift has $\phi_j = 2\pi(n_j - k/N_c)$ with $n_j \in \mathbb{Z}$ and $\sum n_j = k$; minimizing $\sum(n_j - k/N_c)^2$ forces $n_j \in \{0,1\}$ (if $n_a - n_b \ge 2$, shifting $(n_a-1, n_b+1)$ strictly lowers the sum), attaining $4\pi^2 k(N_c-k)/N_c$ identically. This proves \eqref{eq:exact-diam}. Comparison \eqref{eq:diam-ratio} and the integer maximum over $k$ are machine-checked in Lean~4 (Theorems \texttt{weyl\_vertex\_max}, \texttt{diameter\_le\_bonnet\_myers}, and \texttt{diameter\_ratio\_gt\_half\_even}).
+\end{proof}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig1_ricci_lsi_diameter.pdf}
+\caption{\textbf{(a)} Finite-dimensional Bakry--\'Emery Haar LSI constant $\alpha_0(N_c, c=2, |E|) = \frac{N}{N-1}\frac{N_c}{4}$ versus bond count $|E|$ (solid curves) compared against the v1 $N=\infty$ baseline $N_c/4$ (dotted lines). \textbf{(b)} Exact Weyl-alcove diameter $\diam(\SU(N_c), g_2)/\pi$ (Theorem~\ref{thm:diameter}) compared against the synthetic Bonnet--Myers upper bound $\sqrt{4(N_c^2-2)/N_c}$ for $N_c = 2,\dots,12$, illustrating exact equality at $\SU(2)$ and asymptotic sharpening $1/\sqrt{2}$.}
+\label{fig:ricci-diam}
+\end{figure}
+
+\begin{table}[t]
+\centering
+\caption{Exact finite-dimensional Bakry--\'Emery constants ($c=2$) and Weyl-alcove vs.\ Bonnet--Myers diameters for $\SU(N_c)$, certified with strict outward rounding (`.lo` floored, `.hi` ceiled) in \texttt{src/exact\_verify.py}.}
+\label{tab:lsi-diam}
+\small
+\begin{tabular}{@{}cccccccc@{}}
+\toprule
+$N_c$ & $\dim G$ & $\alpha_0(|E|=1)$ & $\alpha_0(|E|=4)$ & $\diam_{\mathrm{exact}}/\pi$ $[\mathrm{lo},\mathrm{hi}]$ & $\diam_{\mathrm{BM}}/\pi$ $[\mathrm{lo},\mathrm{hi}]$ & Exact Ratio$^2$ \\
+\midrule
+2 & 3  & $3/4$   & $6/11$  & $[2.000000,\, 2.000000]$ & $[2.000000,\, 2.000000]$ & $1$ \\
+3 & 8  & $6/7$   & $24/31$ & $[2.309401,\, 2.309402]$ & $[3.055050,\, 3.055051]$ & $4/7$ \\
+4 & 15 & $15/14$ & $60/59$ & $[2.828427,\, 2.828428]$ & $[3.741657,\, 3.741658]$ & $4/7$ \\
+5 & 24 & $30/23$ & $24/19$ & $[3.098386,\, 3.098387]$ & $[4.289522,\, 4.289523]$ & $12/23$ \\
+6 & 35 & $105/68$ & $210/139$ & $[3.464101,\, 3.464102]$ & $[4.760952,\, 4.760953]$ & $9/17$ \\
+8 & 63 & $63/31$ & $504/251$ & $[4.000000,\, 4.000000]$ & $[5.567764,\, 5.567765]$ & $16/31$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Holley--Stroock Perturbation and Exact All-\texorpdfstring{$N_c$}{N\_c} Wilson Plaquette Oscillation}\label{sec:wilson}
+
+\subsection{Self-Contained Holley--Stroock Perturbation Theorem}
+
+\begin{theorem}[Self-Contained Holley--Stroock LSI Perturbation on $\mathcal{B}$]\label{thm:hs}
+Let $\Phi : \mathcal{B} \to \mathbb{R}$ be bounded measurable with oscillation $\osc(\Phi) := \sup_{\mathcal{B}}\Phi - \inf_{\mathcal{B}}\Phi < \infty$, and define the Gibbs probability measure $d\mu = Z^{-1} e^{-\Phi}\, d\bar{\nu}$, $Z = \int_{\mathcal{B}} e^{-\Phi}\, d\bar{\nu}$. Then $\mu$ satisfies $\LSI(\alpha)$ (together with Poincar\'e, Talagrand $T_2$, and Herbst concentration \eqref{eq:herbst}) with
+\begin{equation}\label{eq:hs-const}
+\alpha = \alpha_0(N_c, c, |E|)\, e^{-\osc(\Phi)} = \frac{|E|(N_c^2 - 1)}{|E|(N_c^2 - 1) - 1}\cdot \frac{N_c}{2c}\, e^{-\osc(\Phi)}.
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+Recall the Rothaus variational identity for relative entropy \cite[Lemma~5.1.7]{BGL2014}: for any non-negative $g \in L^1(\mu)$,
+\[
+\Ent_\mu(g) = \inf_{t > 0} \int_{\mathcal{B}} \psi(g, t)\, d\mu, \qquad \psi(u, t) := u\log(u/t) - u + t \ge 0.
+\]
+Indeed, for $t > 0$ and $\bar{g} = \int g\, d\mu > 0$, $\int \psi(g,t)\, d\mu - \Ent_\mu(g) = \bar{g}\log(\bar{g}/t) - \bar{g} + t = \psi(\bar{g}, t) \ge 0$, with equality at $t = \bar{g}$. Setting $m = \inf\Phi$, $M = \sup\Phi$, $g = f^2$, and choosing $t = \mathbb{E}_{\bar{\nu}}[f^2]$ gives
+\[
+\Ent_\mu(f^2) \le \int_{\mathcal{B}} \psi\bigl(f^2, \mathbb{E}_{\bar{\nu}}[f^2]\bigr)\, \frac{e^{-\Phi}}{Z}\, d\bar{\nu}
+\le \frac{e^{-m}}{Z} \int_{\mathcal{B}} \psi\bigl(f^2, \mathbb{E}_{\bar{\nu}}[f^2]\bigr)\, d\bar{\nu}
+= \frac{e^{-m}}{Z} \Ent_{\bar{\nu}}(f^2).
+\]
+Applying Theorem~\ref{thm:functional-package}(i) to $\bar{\nu}$ and using $1 \le Z e^{M} (Z^{-1} e^{-\Phi})$ pointwise yields
+\[
+\Ent_\mu(f^2) \le \frac{e^{-m}}{Z} \cdot \frac{2}{\alpha_0} \int_{\mathcal{B}} |\nabla f|^2\, d\bar{\nu}
+\le \frac{e^{-m}}{Z} \cdot \frac{2}{\alpha_0} \cdot Z e^{M} \int_{\mathcal{B}} |\nabla f|^2\, d\mu
+= \frac{2}{\alpha_0 e^{-(M-m)}} \int_{\mathcal{B}} |\nabla f|^2\, d\mu,
+\]
+where the partition function $Z$ cancels identically (the exact algebraic composition rule is machine-checked in Lean~4, Theorem \texttt{holley\_stroock\_algebraic}). Poincar\'e, Talagrand $T_2$, and Herbst concentration follow from $\LSI(\alpha)$ exactly as in Theorem~\ref{thm:functional-package}.
+\end{proof}
+
+\subsection{Exact All-\texorpdfstring{$N_c$}{N\_c} Wilson Plaquette Oscillation}
+On a lattice with plaquette set $\mathcal{P}$, the Wilson action $S_W(U) = \beta \sum_{p \in \mathcal{P}} \phi_W(U_p)$ is built from the gauge-invariant single-plaquette potential $\phi_W(U) := 1 - \frac{1}{N_c}\operatorname{Re}\tr(U)$ on $G = \SU(N_c)$. Because $-I_{N_c} \notin \SU(N_c)$ when $N_c$ is odd (in particular for physical QCD, $N_c = 3$), the naive oscillation bound $\osc(\phi_W) \le 2$ is strictly loose for all odd $N_c$.
+
+\begin{theorem}[Exact All-$N_c$ Wilson Plaquette Oscillation]\label{thm:wilson-osc}
+For every integer $N_c \ge 2$, the exact oscillation $\omega(N_c) := \osc_{U \in \SU(N_c)}(\phi_W(U))$ of $\phi_W(U) = 1 - \frac{1}{N_c}\operatorname{Re}\tr(U)$ is
+\begin{equation}\label{eq:wilson-osc}
+\omega(N_c) = \begin{cases}
+2, & N_c \text{ even},\\[3pt]
+1 + \cos(\pi/N_c), & N_c \text{ odd}.
+\end{cases}
+\end{equation}
+In particular, for $\SU(3)$ every $U \in \SU(3)$ with eigenvalues $e^{i\theta_1}, e^{i\theta_2}, e^{i\theta_3}$ ($\theta_1+\theta_2+\theta_3=0$) satisfies the exact algebraic sum-of-squares identity
+\begin{equation}\label{eq:su3-sos}
+\operatorname{Re}\tr(U) + \frac{3}{2} = \frac{1}{2}\Bigl[(1 + \cos\theta_1 + \cos\theta_2)^2 + (\sin\theta_1 - \sin\theta_2)^2\Bigr] \ge 0,
+\end{equation}
+with equality if and only if $U = e^{\pm 2\pi i/3} I_3 \in Z(\SU(3))$, giving $\omega(3) = \frac{3}{2}$.
+\end{theorem}
+
+\begin{proof}
+Since $\operatorname{Re}\tr(U) = \sum_{j=1}^{N_c} \cos\theta_j \le N_c$ with equality at $U = I_{N_c}$ ($\phi_W(I_{N_c}) = 0$), we have $\omega(N_c) = 1 - \frac{1}{N_c}\min_{U \in \SU(N_c)} \operatorname{Re}\tr(U)$.
+
+\emph{Case 1: $N_c$ even.} Then $\det(-I_{N_c}) = (-1)^{N_c} = +1$, so $-I_{N_c} \in \SU(N_c)$ attains $\operatorname{Re}\tr(-I_{N_c}) = -N_c$, giving $\omega(N_c) = 2$.
+
+\emph{Case 2: $N_c = 3$ (algebraic SOS certificate).} Writing $c_j = \cos\theta_j$, $s_j = \sin\theta_j$, and $\cos\theta_3 = \cos(-(\theta_1+\theta_2)) = c_1 c_2 - s_1 s_2$, direct expansion using $c_1^2 + s_1^2 = c_2^2 + s_2^2 = 1$ gives
+\begin{align*}
+(1 + c_1 + c_2)^2 + (s_1 - s_2)^2
+&= 1 + (c_1^2 + s_1^2) + (c_2^2 + s_2^2) + 2c_1 + 2c_2 + 2(c_1 c_2 - s_1 s_2) \\
+&= 3 + 2(c_1 + c_2 + \cos\theta_3) = 2\operatorname{Re}\tr(U) + 3.
+\end{align*}
+Dividing by $2$ proves \eqref{eq:su3-sos}. Equality holds iff $1 + c_1 + c_2 = 0$ and $s_1 = s_2$, which under $c_j^2 + s_j^2 = 1$ forces $c_1 = c_2 = -\frac{1}{2}$ and hence $\theta_1 = \theta_2 = \theta_3 = \pm 2\pi/3$ (mod $2\pi$), i.e.\ $U = e^{\pm 2\pi i/3} I_3$ (machine-checked over $\mathbb{Z}$ in Lean~4: \texttt{su3\_wilson\_sos\_identity}, \texttt{su3\_wilson\_lower\_bound}, and \texttt{su3\_wilson\_equality\_forces\_center}).
+
+\emph{Case 3: General odd $N_c \ge 3$.} Minimize $F(\theta) = \sum_{j=1}^{N_c} \cos\theta_j$ over the compact torus $\{ \theta \in (\mathbb{R}/2\pi\mathbb{Z})^{N_c} : \sum_{j=1}^{N_c} \theta_j \equiv 0 \pmod{2\pi}\}$. By Lagrange multipliers, every critical point satisfies $\sin\theta_j = \lambda$ for all $j$, so there exists $\alpha \in [-\pi/2, \pi/2]$ such that each $\theta_j$ equals either $\alpha$ or $\pi - \alpha$ (mod $2\pi$). Let $k \in \{0,\dots,N_c\}$ be the number of indices with $\theta_j \equiv \alpha$. Since $\cos(\pi-\alpha) = -\cos\alpha$, $F(\theta) = (2k - N_c)\cos\alpha$.
+\begin{itemize}[leftmargin=*,nosep]
+\item If $1 \le k \le N_c - 1$, then $2k - N_c$ is an odd integer with $|2k - N_c| \le N_c - 2$, so $|F(\theta)| \le N_c - 2$.
+\item If $k \in \{0, N_c\}$, all eigenvalues are equal: $\theta_j \equiv \alpha_0$ with $N_c \alpha_0 \in 2\pi\mathbb{Z}$, so $\alpha_0 = 2\pi r / N_c$ ($r \in \mathbb{Z}$). Since $N_c$ is odd, $\min_r \cos(2\pi r/N_c)$ is achieved at $r = (N_c \pm 1)/2$, giving $F(\theta) = -N_c \cos(\pi/N_c)$.
+\end{itemize}
+Because $\cos x \ge 1 - x^2/2$ for all $x \in \mathbb{R}$ and $\pi^2 < 10 < 4N_c$ for every $N_c \ge 3$ (Lean~4: \texttt{odd\_nc\_pi\_sq\_dominance}),
+\[
+N_c \cos(\pi/N_c) \ge N_c - \frac{\pi^2}{2 N_c} > N_c - 2,
+\]
+so $-N_c \cos(\pi/N_c)$ strictly dominates every critical point with $1 \le k \le N_c - 1$. Hence $\min_{U\in\SU(N_c)} \operatorname{Re}\tr(U) = -N_c\cos(\pi/N_c)$ and $\omega(N_c) = 1 + \cos(\pi/N_c)$.
+\end{proof}
+
+\begin{corollary}[Certified Finite-Volume Wilson LSI and Honest Volume-Scaling Diagnosis]\label{cor:volume-scaling}
+For the Wilson lattice gauge measure $d\mu_{W,\beta} = Z^{-1} e^{-\beta \sum_{p\in\mathcal{P}} \phi_W(U_p)}\, d\bar{\nu}$ on $\mathcal{B}$ (with $|\mathcal{P}|$ plaquettes and $|E|$ bonds, $c=2$), Theorem~\ref{thm:hs} and Theorem~\ref{thm:wilson-osc} give the unconditional finite-volume LSI constant
+\begin{equation}\label{eq:wilson-lsi}
+\alpha_{W}(\beta) \ge \frac{|E|(N_c^2-1)}{|E|(N_c^2-1)-1}\cdot \frac{N_c}{4}\, e^{-\beta\, \omega(N_c)\, |\mathcal{P}|}.
+\end{equation}
+For $\SU(3)$, using exact $\omega(3) = 3/2$ together with the finite-dimensional factor $N/(N-1)$ improves the naive v1 bound $\frac{3}{4} e^{-2\beta|\mathcal{P}|}$ by the exact factor $\frac{8|E|}{8|E|-1} e^{+\beta|\mathcal{P}|/2}$. However, on a $d$-dimensional torus $\Lambda = (\mathbb{Z}/L\mathbb{Z})^d$ ($L \ge 3$), $|\mathcal{P}| = \binom{d}{2} L^d$, so \eqref{eq:wilson-lsi} decays exponentially in $L^d$. Thus Holley--Stroock applied directly to the global Wilson action yields a strictly finite-volume bound; volume-uniform LSIs at weak coupling require multiscale/conditional fiber decompositions where each fiber potential has $O(1)$ oscillation, which lie outside the scope of this paper.
+\end{corollary}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig2_wilson_oscillation_lsi.pdf}
+\caption{\textbf{(a)} Exact single-plaquette Wilson oscillation $\omega(N_c)$ (Theorem~\ref{thm:wilson-osc}), highlighting the $\SU(3)$ sum-of-squares value $\omega(3)=3/2$ vs.\ the even-$N_c$ / naive bound $2$. \textbf{(b)} Certified $\SU(3)$ Wilson LSI constants $\alpha(\beta)$ ($c=2$) on a single plaquette ($|\mathcal{P}|=1$), 2-plaquette block ($|\mathcal{P}|=2$), and $2\times 2$ torus ($|\mathcal{P}|=4$), comparing v2 exact bounds (solid) against v1 baselines (dotted).}
+\label{fig:wilson-lsi}
+\end{figure}
+
+\begin{table}[t]
+\centering
+\caption{Certified outward-rounded Wilson LSI lower bounds ($c=2$) on small lattice blocks from \texttt{src/exact\_verify.py} (all `.lo` strictly floored, `.hi` strictly ceiled; $\text{Boost}^{\mathrm{lo}}$ is computed from exact unrounded rational brackets $\alpha_{\mathrm{v2,exact}}^{\mathrm{lo}} / \alpha_{\mathrm{v1,exact}}^{\mathrm{hi}}$ prior to 6-decimal display). At $\beta=2$ on the $2\times 2$ torus, $\text{Boost}^{\mathrm{lo}} = 55.4647\times$ while $\alpha_{\mathrm{v2}} \in [4\times 10^{-6}, 5\times 10^{-6}]$, directly illustrating the exponential volume-decay regime of Corollary~\ref{cor:volume-scaling}.}
+\label{tab:wilson-lsi}
+\small
+\begin{tabular}{@{}lccccccc@{}}
+\toprule
+Geometry & $(|E|,|\mathcal{P}|)$ & $N_c$ & $\beta$ & $\omega(N_c)$ & $\alpha_{\mathrm{v2}}^{\mathrm{lo}}$ & $\alpha_{\mathrm{v1}}^{\mathrm{hi}}$ & $\text{Boost}^{\mathrm{lo}}$ \\
+\midrule
+Single plaquette & $(4,1)$ & 2 & $1/2$ & $2$   & $0.200661$ & $0.183940$ & $1.0909\times$ \\
+Single plaquette & $(4,1)$ & 2 & $1$   & $2$   & $0.073819$ & $0.067668$ & $1.0909\times$ \\
+Single plaquette & $(4,1)$ & 2 & $2$   & $2$   & $0.009990$ & $0.009158$ & $1.0909\times$ \\
+Single plaquette & $(4,1)$ & 3 & $1/2$ & $3/2$ & $0.365703$ & $0.275910$ & $1.3254\times$ \\
+Single plaquette & $(4,1)$ & 3 & $1$   & $3/2$ & $0.172745$ & $0.101502$ & $1.7019\times$ \\
+Single plaquette & $(4,1)$ & 3 & $2$   & $3/2$ & $0.038544$ & $0.013737$ & $2.8059\times$ \\
+2-plaquette block & $(6,2)$ & 3 & $1/2$ & $3/2$ & $0.170908$ & $0.101502$ & $1.6838\times$ \\
+2-plaquette block & $(6,2)$ & 3 & $1$   & $3/2$ & $0.038134$ & $0.013737$ & $2.7761\times$ \\
+2-plaquette block & $(6,2)$ & 3 & $2$   & $3/2$ & $0.001898$ & $0.000252$ & $7.5462\times$ \\
+$2\times 2$ torus & $(8,4)$ & 3 & $1/2$ & $3/2$ & $0.037933$ & $0.013737$ & $2.7614\times$ \\
+$2\times 2$ torus & $(8,4)$ & 3 & $1$   & $3/2$ & $0.001888$ & $0.000252$ & $7.5063\times$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Exact Calibration Shadows: Gross Optimizers and \texorpdfstring{$\mathbb{Z}_2$}{Z\_2}-Quotient Preservation}\label{sec:shadows}
+
+To eliminate any convention drift in Definition~\ref{def:lsi} and illustrate quotient stability in an exact finite-dimensional setting, we record two exact benchmark theorems (replacing v1's floating-point numerical checks):
+
+\begin{proposition}[Exact Gaussian Gross-Optimizer Saturation]\label{prop:gross}
+On $(\mathbb{R}, |\cdot|, \gamma_K)$ with $d\gamma_K(x) = \sqrt{K/(2\pi)}\, e^{-Kx^2/2}\, dx$ ($K > 0$, satisfying $\CD(K,\infty)$), the Gross optimizer family $f_t(x) = e^{tx/2}$ ($t \neq 0$) satisfies identically
+\[
+\Ent_{\gamma_K}(f_t^2) = \frac{t^2}{2K}\, e^{t^2/(2K)}, \qquad \int_{\mathbb{R}} |f_t'(x)|^2\, d\gamma_K(x) = \frac{t^2}{4}\, e^{t^2/(2K)}, \qquad \frac{2\int |f_t'|^2\, d\gamma_K}{\Ent_{\gamma_K}(f_t^2)} = K.
+\]
+Hence Definition~\ref{def:lsi} has sharp Bakry--\'Emery normalization $\alpha = K$ (not $2K$ or $K/2$).
+\end{proposition}
+
+\begin{proposition}[Exact Discrete $\mathbb{Z}_2$-Quotient Energy/Measure Correspondence]\label{prop:z2}
+For every $m \ge 1$ and every quotient function $g : \{0,\dots,m-1\} \to \mathbb{Z}$, define its mirror-even lift $\tilde{g} : \mathbb{Z}/(2m)\mathbb{Z} \to \mathbb{Z}$ by $\tilde{g}(i) = g(i)$ for $0 \le i < m$ and $\tilde{g}(i) = g(2m-1-i)$ for $m \le i < 2m$. Then
+\begin{equation}\label{eq:z2-shadow}
+\sum_{i=0}^{2m-1} \tilde{g}(i) = 2 \sum_{i=0}^{m-1} g(i), \qquad
+\sum_{i=0}^{2m-1} \bigl(\tilde{g}((i+1)\bmod 2m) - \tilde{g}(i)\bigr)^2 = 2 \sum_{i=0}^{m-2} \bigl(g(i+1) - g(i)\bigr)^2.
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+Splitting the sum over $\{0,\dots,m-1\}$ and $\{m,\dots,2m-1\}$ and reversing the second block gives the sum identity directly; because $\tilde{g}(m) = g(m-1) = \tilde{g}(m-1)$ and $\tilde{g}(0) = g(0) = \tilde{g}(2m-1)$, both reflection-boundary differences vanish identically, giving the energy identity (machine-checked for all $m \ge 1$ in Lean~4: \texttt{z2\_quotient\_sum\_exact} and \texttt{z2\_quotient\_dirichlet\_exact}). Passing to normalized uniform measures on $\mathbb{Z}/(2m)\mathbb{Z}$ and its $\mathbb{Z}_2$-quotient $\{0,\dots,m-1\}$, both the entropy $\Ent(\tilde{g}^2) = \Ent(g^2)$ and Dirichlet energy $\mathcal{E}(\tilde{g}) = \mathcal{E}(g)$ are preserved identically, so any LSI on the covering cycle descends with unchanged constant to the quotient.
+\end{proof}
+
+\section{Formal Verification, Zero-Float Certification, and Formalization Boundary}\label{sec:verification}
+
+Every algebraic, combinatorial, spectral, and discrete-geometric component of this manuscript is backed by two independent, deterministic, zero-float artifacts in the public MIT repository \href{https://github.com/lluiseriksson/lattice-gauge-orbit-ricci-lsi-v2}{\texttt{lluiseriksson/lattice-gauge-orbit-ricci-lsi-v2}} (release tag \texttt{v1.0.0}, continuous integration green on both \texttt{main} and \texttt{v1.0.0}):
+
+\begin{enumerate}[leftmargin=*,nosep]
+\item \textbf{Standalone Zero-Mathlib Lean~4.36.0 Formalization} (\nolinkurl{lean/LatticeGaugeOrbitRicci.lean} and \nolinkurl{lean/AuditAxioms.lean}): Compiles cleanly under \texttt{lean -DwarningAsError=true} using Lean~4.36.0 core only (zero Mathlib, zero external packages, zero \texttt{sorry}, zero warnings, zero \texttt{native\_decide}). All 39 audited theorems listed verbatim in Appendix~\ref{app:lean} pass \texttt{\#print axioms} strictly within \texttt{[propext, Classical.choice, Quot.sound]} (with 5 purely algebraic/decidable theorems using zero axioms).
+\item \textbf{AST-Audited Zero-Float Exact Rational/Symbolic Python/SymPy Suite} (\nolinkurl{src/ast_zero_float_audit.py}, \nolinkurl{src/exact_verify.py}, \nolinkurl{tests/test_lattice_gauge_orbit_ricci.py}): An AST auditor guarantees zero floating-point literals, zero \texttt{float()}/\texttt{evalf()}/\texttt{round()} calls, and zero imports of \texttt{math}, \texttt{numpy}, \texttt{scipy}, or \texttt{decimal}. All 5 exact suites and 7/7 \texttt{pytest -W error} tests execute cleanly and emit \nolinkurl{data/verification_certificates.json} using exact \texttt{Fraction}, integer Newton square roots, Machin rational $\pi$-brackets, and SymPy symbolic integration, with strict outward rounding on every table entry.
+\end{enumerate}
+
+To ensure complete transparency, Table~\ref{tab:boundary} records the exact verification boundary between Lean~4.36.0 machine-checked proofs, zero-float SymPy certificates, and analytical theorems cited from peer-reviewed literature.
+
+\begin{table}[t]
+\centering
+\caption{Explicit Formalization and Verification Boundary for ARR-2026-7709A2RGAP84Y9YZ v2.}
+\label{tab:boundary}
+\small
+\begin{tabular}{@{}p{4.4cm}p{3.9cm}p{5.4cm}@{}}
+\toprule
+Mathematical Component & Verification Layer & Exact Scope / Imported Input \\
+\midrule
+Killing trace $B_{\gl}, B_{\su}$, metric scaling square (Thms.~\ref{thm:killing}--\ref{thm:einstein}) & Lean~4.36.0 (Thms.\ 1--5d) + Zero-Float SymPy ($\SU(2/3/4)$) & Algebraic trace identities in Lean; Milnor's $\Ric_G = -\frac{1}{4}B$ cited \cite{Milnor1976}. \\
+Sharp sectional range $0 \le K_G \le \frac{1}{2c}$ (Thm.~\ref{thm:sectional}) & Lean~4.36.0 (Thms.\ 6--11) + Zero-Float SymPy & Spectral commutator bound \& $\SU(2/3)$ witnesses in Lean; spectral theorem cited in prose. \\
+Covariant Hodge splitting \& Faddeev--Popov $\Delta_U$ (Thm.~\ref{thm:hodge}, Ex.~\ref{ex:fp-witnesses}) & Lean~4.36.0 (Thms.\ 12--17) + Zero-Float SymPy ($2\times 2$ torus) & Exact adjunction, orthogonality, PSD, kernel equivalence, bouquet witness in Lean; holonomy path transport in prose. \\
+Orbit stratification, $\dim\mathcal{B}_{\mathrm{reg}}$, $\codim\mathcal{A}_{\mathrm{red}}$ (Thm.~\ref{thm:stratification}) & Lean~4.36.0 (Thms.\ 18--20) + Prose proof & Dimension, codimension, and torus Betti bounds in Lean; Levi subgroup classification in prose. \\
+$\RCD(K,N)$ \& finite-dim.\ LSI / $T_2$ / Herbst (Thms.~\ref{thm:rcd}--\ref{thm:functional-package}) & Cited peer-reviewed theorems + Lean~4.36.0 (Thms.\ 21--22) & Constant gain \& monotonicity in Lean; quotient stability \cite{GKMS2018}, globalization \cite{CavallettiMilman2021}, sharp LSI \cite{CavallettiMondino2017}, $T_2$ \cite{GigliLedoux2013}, Herbst \cite{BGL2014} cited. \\
+Holley--Stroock \& all-$N_c$ Wilson oscillation (Thms.~\ref{thm:hs}--\ref{thm:wilson-osc}) & Lean~4.36.0 (Thms.\ 23--27) + Zero-Float SymPy & Algebraic HS composition, $\SU(3)$ SOS certificate, and $\pi^2 < 4N_c$ in Lean; Rothaus identity \& Lagrange multipliers in prose. \\
+Exact $\SU(N_c)$ diameter vs.\ Bonnet--Myers (Thm.~\ref{thm:diameter}) & Lean~4.36.0 (Thms.\ 28--30) + Zero-Float SymPy & Vertex maximization \& ratio bounds in Lean; Weyl-alcove geodesic lift in prose. \\
+Gross Gaussian \& discrete $\mathbb{Z}_2$ shadows (Props.~\ref{prop:gross}--\ref{prop:z2}) & Lean~4.36.0 (Thms.\ 31--32) + Zero-Float SymPy & $\mathbb{Z}_2$ sum \& energy identities in Lean; exact symbolic Gaussian integrals in SymPy. \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\appendix
+\section{Verbatim Index of All 39 Audited Lean~4.36.0 Theorems}\label{app:lean}
+
+Every theorem below is defined in \texttt{lean/LatticeGaugeOrbitRicci.lean} and audited in \texttt{lean/AuditAxioms.lean} under Lean~4.36.0 with \texttt{-DwarningAsError=true} and zero Mathlib imports:
+
+\begin{enumerate}[leftmargin=*,nosep,itemsep=1pt]
+\small
+\item \texttt{Q.le\_trans} --- Transitivity of exact rational inequality $\le_q$.
+\item \texttt{Q.mul\_le\_mul\_of\_nonneg\_left} --- Order preservation under non-negative rational multiplication.
+\item \texttt{matTr\_mul\_comm} --- Cyclicity $\tr(AB)=\tr(BA)$ for arbitrary $n \times n$ integer matrices.
+\item \texttt{killingGL\_exact} --- All-$N_c$ identity $B_{\gl(n)}(X,Y) = 2n\tr(XY) - 2\tr(X)\tr(Y)$.
+\item \texttt{killingSU\_exact} --- Traceless specialization $B_{\su(n)}(X,Y) = 2n\tr(XY)$.
+\item \texttt{einsteinConst\_scaling} --- Metric rescaling law $\lambda(N_c, kc) = k^{-1}\lambda(N_c, c)$.
+\item \texttt{convention\_c2} --- $\lambda(N_c, 2) = N_c/4$.
+\item \texttt{convention\_c1} --- $\lambda(N_c, 1) = N_c/2$.
+\item \texttt{convention\_cNc} --- $\lambda(N_c, N_c) = 1/2$.
+\item \texttt{convention\_killing} --- $\lambda(N_c, 2N_c) = 1/4$.
+\item \texttt{spectral\_commutator\_bound} --- All-$N_c$ bound $\sum (\lambda_i-\lambda_j)^2 w_{ij} \le 2(\sum \lambda_r^2)(\sum w_{ij})$.
+\item \texttt{spectral\_commutator\_nonneg} --- Non-negativity of bi-invariant sectional curvature.
+\item \texttt{spectral\_commutator\_root\_tight} --- Exact equality witness on root $\su(2)$ plane.
+\item \texttt{su2\_eps\_antisymm} --- Total antisymmetry of $\SU(2)$ Levi-Civita structure constants.
+\item \texttt{su2\_casimir\_exact} --- Exact contraction $\sum_{c,d}\varepsilon_{acd}\varepsilon_{bcd} = 2\delta_{ab}$.
+\item \texttt{su3\_casimir\_rational\_part} --- Exact $\SU(3)$ Gell-Mann Casimir rational component $= 12\delta_{ab}$.
+\item \texttt{su3\_casimir\_irrational\_part} --- Exact vanishing of $\sqrt{3}$-component in $\SU(3)$ Casimir.
+\item \texttt{su3\_cartan\_flat\_and\_root\_max} --- Exact $\SU(3)$ extremes $K(T_3,T_8)=0$ and $K(T_1,T_2)=1/4$.
+\item \texttt{covDiff\_adj\_covDiv} --- Exact discrete covariant adjunction $\langle d_U\xi, X\rangle_E = \langle \xi, d_U^* X\rangle_V$.
+\item \texttt{hodge\_orthogonality} --- Orthogonal Hodge splitting $\operatorname{im}(d_U) \perp \ker(d_U^*)$.
+\item \texttt{faddeevPopov\_symm} --- Symmetry of the covariant Faddeev--Popov Laplacian $\Delta_U = d_U^* d_U$.
+\item \texttt{faddeevPopov\_quad\_nonneg} --- Quadratic form identity $\langle \xi, \Delta_U\xi\rangle = \|d_U\xi\|^2 \ge 0$.
+\item \texttt{faddeevPopov\_ker\_iff} --- Exact kernel equivalence $\Delta_U\xi = 0 \iff d_U\xi = 0$.
+\item \texttt{bouquetSU2Irr\_faddeevPopov\_pos} --- Concrete irreducible 2-loop $\SU(2)$ witness $\langle \xi,\Delta_U\xi\rangle \ge 2\|\xi\|^2$.
+\item \texttt{dimBReg\_eq\_dimA\_sub\_dimG} --- Regular dimension identity $\dim\mathcal{B}_{\mathrm{reg}} + |V|\dim G = \dim\mathcal{A}$.
+\item \texttt{codimRed\_ge\_two} --- Reducible codimension lower bound $2(b_1-1)(N_c-1) \ge 2(N_c-1) \ge 2$.
+\item \texttt{torus\_betti\_ge\_five} --- Periodic torus Betti bound $b_1((\mathbb{Z}/L\mathbb{Z})^d) = (d-1)L^d + 1 \ge 5$.
+\item \texttt{alphaZero\_gt\_einstein} --- Strict finite-dimensional Bakry--\'Emery gain $\alpha_0(N_c,c,|E|) > N_c/(2c)$.
+\item \texttt{alphaZero\_antitone\_edges} --- Exact antitonicity of $\alpha_0$ in edge count $|E|$.
+\item \texttt{holley\_stroock\_algebraic} --- Exact partition-function cancellation in Holley--Stroock composition.
+\item \texttt{su3\_wilson\_sos\_identity} --- Exact scaled polynomial sum-of-squares identity for $\SU(3)$ Wilson plaquette.
+\item \texttt{su3\_wilson\_lower\_bound} --- Non-negativity of $\SU(3)$ plaquette excess over $-3/2$.
+\item \texttt{su3\_wilson\_equality\_forces\_center} --- Exact characterization of central minimizers $2c_1 = 2c_2 = -S$.
+\item \texttt{odd\_nc\_pi\_sq\_dominance} --- Exact rational certificate $315^2 < 10\cdot 100^2$ and $10 < 4N_c$ ($N_c \ge 3$).
+\item \texttt{weyl\_vertex\_max} --- Discrete quadratic maximum $k(N_c-k) \le \lfloor N_c/2\rfloor \lceil N_c/2\rceil$.
+\item \texttt{diameter\_le\_bonnet\_myers} --- Exact comparison $2\lfloor N_c/2\rfloor\lceil N_c/2\rceil \le N_c^2 - 2$ (equality iff $N_c=2$).
+\item \texttt{diameter\_ratio\_gt\_half\_even} --- Asymptotic lower floor $\diam_{\mathrm{exact}}^2/\diam_{\mathrm{BM}}^2 > 1/2$ for even $N_c$.
+\item \texttt{z2\_quotient\_sum\_exact} --- Exact discrete $\mathbb{Z}_2$-quotient measure/sum correspondence.
+\item \texttt{z2\_quotient\_dirichlet\_exact} --- Exact discrete $\mathbb{Z}_2$-quotient Dirichlet energy preservation.
+\end{enumerate}
+
+\bibliographystyle{plain}
+\bibliography{references}
+\end{document}

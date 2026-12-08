@@ -1,0 +1,13 @@
+cff-version: 1.2.0
+message: "If you use this manuscript, formalization, or verification suite, please cite it as below."
+title: "Ricci Curvature, Sharp Sectional Bounds, Covariant Faddeev-Popov Geometry, and Finite-Dimensional Log-Sobolev Inequalities on the Orbit Space of SU(N_c) Lattice Gauge Theory"
+authors:
+  - family-names: "Eriksson"
+    given-names: "Lluis"
+    affiliation: "Independent Researcher, Östersund, Sweden"
+    email: "editor@airr.science"
+version: "2.0.0"
+date-released: "2026-12-08"
+url: "https://airr.science/papers/ARR-2026-7709A2RGAP84Y9YZ/"
+repository-code: "https://github.com/lluiseriksson/lattice-gauge-orbit-ricci-lsi-v2"
+license: "MIT"
